@@ -1,0 +1,235 @@
+/* Somos Elfos · «Escribe tu carta a Santa» (ronda 38, vista previa)
+   Tipografías locales con licencia SIL Open Font License: Great Vibes, Mrs Saint Delafield, Cormorant Garamond, Cinzel, Mountains of Christmas. */
+@font-face{font-family:"CS Vibes";src:url(fonts/GreatVibes-Regular.woff2) format("woff2");font-display:swap}
+@font-face{font-family:"CS Firma";src:url(fonts/MrsSaintDelafield.woff2) format("woff2");font-display:swap}
+@font-face{font-family:"CS Cormorant";src:url(fonts/CormorantGaramond.woff2) format("woff2");font-weight:300 700;font-display:swap}
+@font-face{font-family:"CS Cormorant";src:url(fonts/CormorantGaramond-Italic.woff2) format("woff2");font-style:italic;font-weight:300 700;font-display:swap}
+@font-face{font-family:"CS Cinzel";src:url(fonts/Cinzel.woff2) format("woff2");font-weight:400 700;font-display:swap}
+@font-face{font-family:"CS Montañas";src:url(fonts/MountainsofChristmas-Bold.woff2) format("woff2");font-weight:700;font-display:swap}
+
+@keyframes cs-aparece{from{opacity:0}to{opacity:1}}
+@keyframes cs-sube{from{transform:translateY(24px) scale(.96);opacity:0}to{transform:none;opacity:1}}
+
+/* ---------- Pantalla para escribir ---------- */
+.cs-zona{position:relative;flex:1;min-height:0;overflow-y:auto;overflow-x:hidden;-webkit-overflow-scrolling:touch;padding:8px 12px calc(70px + env(safe-area-inset-bottom));scroll-behavior:smooth}
+.cs-papel{position:relative;width:min(880px,100%);margin:60px auto 0;padding:26px clamp(18px,4vw,40px) 26px clamp(30px,6vw,64px);border-radius:10px;color:#3a2412;
+  background:linear-gradient(90deg,transparent clamp(20px,4.4vw,46px),rgba(211,32,47,.45) clamp(20px,4.4vw,46px),rgba(211,32,47,.45) calc(clamp(20px,4.4vw,46px) + 2px),transparent calc(clamp(20px,4.4vw,46px) + 2px)),radial-gradient(ellipse at 50% 30%,#fffdf6,#fbf1d9 70%,#f3e2bb);
+  box-shadow:0 18px 50px rgba(0,0,10,.55),0 0 0 6px rgba(255,255,255,.08);animation:cs-sube .5s both}
+.cs-papel:before{content:"";position:absolute;inset:8px;border:2px dashed rgba(196,30,45,.28);border-radius:6px;pointer-events:none}
+.cs-elfo-asoma{position:absolute;right:-8px;top:-34px;width:clamp(78px,15vw,118px);height:auto;transform:rotate(8deg);filter:drop-shadow(0 6px 8px rgba(0,0,0,.35));pointer-events:none;animation:cs-asoma 3.2s ease-in-out infinite}
+@keyframes cs-asoma{0%,100%{transform:rotate(8deg) translateY(0)}50%{transform:rotate(4deg) translateY(-6px)}}
+.cs-encabezado{font-family:"CS Vibes","Guion",cursive;font-size:clamp(36px,7vw,50px);line-height:1;color:#a3172a;margin:0 0 14px;padding-right:clamp(70px,14vw,110px)}
+.cs-fila{display:flex;flex-wrap:wrap;gap:10px 18px;align-items:flex-end;margin-bottom:10px}
+.cs-campo{display:flex;align-items:flex-end;gap:8px;font-weight:800;font-size:18px;color:#5a3418}
+.cs-campo input{font:700 20px/1.2 var(--fuente-texto,sans-serif);color:#1e3a8a;background:transparent;border:0;border-bottom:2.5px dotted #b98b4e;padding:4px 4px 2px;outline:none;min-width:0;border-radius:0}
+.cs-campo input:focus{border-bottom-color:#c41e2d;border-bottom-style:solid;background:rgba(255,214,120,.18)}
+.cs-nombre{flex:1 1 230px}.cs-nombre input{flex:1;width:100%}
+.cs-edad input{width:3.2ch;text-align:center}
+.cs-genero{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:6px 0 14px;font-weight:700;font-size:15px;color:#6b4423}
+.cs-genero button{font:800 15px/1 var(--fuente-texto,sans-serif);padding:8px 14px;border-radius:999px;border:2px solid #d9b277;background:#fffaf0;color:#6b4423;cursor:pointer}
+.cs-genero button[aria-pressed="true"]{background:#1f8f4e;border-color:#13693a;color:#fff}
+.cs-pregunta{display:block;font-family:var(--fuente-titulo,cursive);font-weight:700;font-size:clamp(21px,4vw,27px);line-height:1.15;color:#1f6b3a;margin:4px 0 8px}
+.cs-texto{display:block;width:100%;box-sizing:border-box;min-height:clamp(330px,46vh,460px);resize:vertical;font:600 20px/36px var(--fuente-texto,sans-serif);color:#1e3a8a;padding:2px 6px 10px;border:0;border-radius:6px;outline:none;
+  background:repeating-linear-gradient(180deg,transparent 0,transparent 35px,rgba(80,120,190,.35) 35px,rgba(80,120,190,.35) 36px);background-attachment:local;background-color:rgba(255,255,255,.35)}
+.cs-texto:focus{background-color:rgba(255,248,220,.75);box-shadow:0 0 0 3px rgba(255,214,120,.55)}
+.cs-texto::placeholder,.cs-campo input::placeholder{color:#b49a7a;font-weight:600}
+.cs-privado{margin:12px 0 16px;font-size:13.5px;font-weight:700;line-height:1.35;color:#7a5a3a}
+.cs-enviar{width:100%;font-size:clamp(18px,3.6vw,21px)!important;min-height:60px!important}
+.cs-aviso{min-height:1.2em;margin:10px 0 0;text-align:center;font-weight:800;color:#a3172a}
+.cs-cuenta{float:right;font-size:12.5px;font-weight:700;color:#9b7b58;margin-top:4px}
+
+/* ---------- Animación del sobre ---------- */
+.cs-escena{position:absolute;inset:0;z-index:6;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:22px;pointer-events:auto;overflow:hidden}
+.cs-estado{font-family:var(--fuente-titulo,cursive);font-weight:700;font-size:clamp(22px,4.6vw,32px);color:#fff8e8;text-align:center;padding:0 20px;text-shadow:0 0 14px rgba(255,190,90,.6),0 2px 6px rgba(0,0,20,.9);min-height:1.3em;transition:opacity .4s}
+.cs-sobre{position:relative;width:min(320px,72vw);aspect-ratio:3/2;perspective:900px}
+.cs-sobre .s-fondo{position:absolute;inset:0;border-radius:10px;background:linear-gradient(160deg,#e9d4a8,#d4b47c);box-shadow:0 18px 40px rgba(0,0,10,.55)}
+.cs-sobre .s-carta{position:absolute;left:7%;right:7%;top:7%;height:86%;border-radius:4px;background:linear-gradient(180deg,#fffdf6,#f6e8c8);box-shadow:0 2px 6px rgba(0,0,0,.2);transition:transform .8s cubic-bezier(.3,.8,.3,1);z-index:1}
+.cs-sobre .s-carta:before{content:"";position:absolute;left:12%;right:12%;top:18%;height:56%;background:repeating-linear-gradient(180deg,rgba(120,80,40,.35) 0 2px,transparent 2px 12px)}
+.cs-sobre .s-frente{position:absolute;inset:0;border-radius:10px;z-index:2;background:linear-gradient(200deg,#f0dcb3,#dcbd86);clip-path:polygon(0 0,50% 56%,100% 0,100% 100%,0 100%)}
+.cs-sobre .s-solapa{position:absolute;left:0;right:0;top:0;height:60%;z-index:3;transform-origin:50% 0;transition:transform .7s ease-in-out,z-index 0s .35s;background:linear-gradient(180deg,#e3c690,#c9a467);clip-path:polygon(0 0,100% 0,50% 100%);border-radius:10px 10px 0 0}
+.cs-sobre .s-sello{position:absolute;left:50%;top:60%;width:23%;aspect-ratio:1;transform:translate(-50%,-50%);z-index:4;transition:opacity .3s,transform .4s}
+.cs-sobre .s-sello img{width:100%;height:100%;display:block;filter:drop-shadow(0 3px 3px rgba(0,0,0,.4))}
+.cs-sobre .s-sello span{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font:700 clamp(13px,3.4vw,19px)/1 "CS Cinzel",serif;color:#ffd9a0;text-shadow:0 1px 1px rgba(80,0,0,.8)}
+.cs-escena.llega .cs-sobre.santa{margin-top:90px}
+.cs-sobre.santa .s-fondo{background:linear-gradient(160deg,#c52434,#8c1320)}
+.cs-sobre.santa .s-frente{background:linear-gradient(200deg,#d42c3c,#9e1724);box-shadow:inset 0 0 0 3px rgba(255,214,120,.55)}
+.cs-sobre.santa .s-solapa{background:linear-gradient(180deg,#b81f2e,#86111d)}
+.cs-sobre.santa .s-frente:after{content:"Para ti, desde el Polo Norte";position:absolute;left:0;right:0;bottom:12%;text-align:center;font:400 clamp(17px,4vw,24px)/1 "CS Vibes",cursive;color:#ffe2a6}
+.cs-sobre.abierto .s-solapa{transform:rotateX(180deg);z-index:0}
+.cs-sobre.abierto .s-sello{opacity:0;transform:translate(-50%,-50%) scale(1.4)}
+.cs-sobre.saca .s-carta{transform:translateY(-62%)}
+.cs-escena.vuela .cs-sobre{animation:cs-vuela 1.35s cubic-bezier(.5,0,.75,0) forwards}
+@keyframes cs-vuela{0%{transform:none}15%{transform:translateY(12px) rotate(2deg)}100%{transform:translateY(-120vh) rotate(-16deg) scale(.45)}}
+.cs-escena.llega .cs-sobre{animation:cs-llega 1.1s cubic-bezier(.2,.9,.3,1.15) both}
+@keyframes cs-llega{0%{transform:translateY(-110vh) rotate(14deg) scale(.6)}70%{transform:translateY(10px) rotate(-2deg) scale(1.02)}100%{transform:none}}
+.cs-pluma{font-size:58px;animation:cs-escribe 1s ease-in-out infinite;filter:drop-shadow(0 4px 6px rgba(0,0,0,.5))}
+@keyframes cs-escribe{0%,100%{transform:rotate(-10deg) translateX(-10px)}50%{transform:rotate(6deg) translateX(10px)}}
+.cs-chispa{position:absolute;width:12px;height:12px;margin:-6px;pointer-events:none;background:radial-gradient(circle,#fff 0,#ffe9a0 35%,rgba(255,214,120,0) 70%);clip-path:polygon(50% 0,60% 40%,100% 50%,60% 60%,50% 100%,40% 60%,0 50%,40% 40%);animation:cs-chispa 1.1s ease-out forwards}
+@keyframes cs-chispa{from{transform:translate(0,0) scale(.4);opacity:1}to{transform:translate(var(--dx),var(--dy)) scale(1.6) rotate(140deg);opacity:0}}
+.cs-saltar{position:absolute;right:14px;bottom:calc(70px + env(safe-area-inset-bottom));z-index:7;font:800 15px/1 var(--fuente-texto,sans-serif);padding:10px 16px;border-radius:999px;border:1.5px solid rgba(255,222,150,.7);background:rgba(8,16,48,.75);color:#fff;cursor:pointer}
+
+/* ---------- La carta de Papá Noel ---------- */
+.cs-resp{padding-top:14px}
+.cs-carta{width:min(780px,100%);margin:0 auto;transform-origin:50% 0}
+.cs-carta.revela{animation:cs-despliega 1.3s cubic-bezier(.2,.8,.25,1) both}
+@keyframes cs-despliega{0%{transform:perspective(1400px) rotateX(-75deg) scaleY(.25) translateY(-30px);opacity:0}55%{transform:perspective(1400px) rotateX(8deg) scaleY(1.02);opacity:1}100%{transform:none;opacity:1}}
+.cs-hoja{--fs:19px;position:relative;box-sizing:border-box;padding:clamp(34px,6.4vw,58px) clamp(30px,6.4vw,62px) clamp(30px,5vw,48px);color:#3b2412;font-family:"CS Cormorant","Cormorant Garamond",Georgia,serif;font-size:var(--fs);line-height:1.5;
+  background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='260' height='260'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.75' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .45 0 0 0 0 .3 0 0 0 0 .12 0 0 0 .13 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E"),radial-gradient(ellipse at 50% 38%,#fffcf3 0%,#fbf1d8 52%,#efdcae 88%,#e3c78f 100%);
+  box-shadow:0 26px 70px rgba(0,0,10,.6),0 0 0 1px rgba(120,80,30,.25);border-radius:6px;overflow:hidden;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+.cs-hoja .cs-bastón,.cs-hoja .cs-baston{position:absolute;inset:clamp(10px,1.8vw,16px);border:clamp(7px,1.3vw,11px) solid transparent;border-radius:4px;pointer-events:none;
+  border-image:repeating-linear-gradient(45deg,#c41e2d 0 9px,#fffaf0 9px 15px,#1f7a3e 15px 24px,#fffaf0 24px 30px) 12;opacity:.92}
+.cs-hoja .cs-oro{position:absolute;inset:clamp(24px,3.9vw,33px);border:1.5px solid #c9973f;border-radius:3px;pointer-events:none;box-shadow:inset 0 0 0 4px rgba(255,255,255,0),inset 0 0 0 5px rgba(201,151,63,.55)}
+.cs-esq{position:absolute;width:clamp(78px,15vw,132px);height:auto;pointer-events:none;z-index:1}
+.cs-esq.tl{left:clamp(4px,1vw,8px);top:clamp(4px,1vw,8px)}
+.cs-esq.tr{right:clamp(4px,1vw,8px);top:clamp(4px,1vw,8px);transform:scaleX(-1)}
+.cs-esq.bl{left:clamp(4px,1vw,8px);bottom:clamp(4px,1vw,8px);transform:scaleY(-1)}
+.cs-esq.br{right:clamp(4px,1vw,8px);bottom:clamp(4px,1vw,8px);transform:scale(-1,-1)}
+.cs-copos{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;opacity:.55}
+.cs-membrete{position:relative;z-index:2;display:flex;align-items:center;justify-content:center;gap:clamp(8px,2vw,18px);text-align:center;margin-top:4px}
+.cs-santa{flex:none;width:clamp(92px,17vw,150px);aspect-ratio:8/9;border-radius:50%;overflow:hidden;border:3px solid #d9a441;box-shadow:0 0 0 2px #8b1a24,0 0 0 5px #f7e3a8,0 6px 14px rgba(80,40,0,.4);background:#14213d}
+.cs-santa img{display:block;width:100%;height:100%;object-fit:cover;object-position:12.5% 50%}
+
+.cs-elfos{flex:none;display:flex;align-items:flex-end}
+.cs-elfos .cs-elfo-mini+.cs-elfo-mini{margin-left:-6px}
+.cs-elfo-mini{flex:none;width:clamp(30px,5.4vw,46px);height:auto;filter:drop-shadow(0 3px 4px rgba(80,40,0,.35))}
+.cs-cuerpo p.cs-cuida{text-indent:0;background:rgba(247,226,170,.5);border-left:4px solid #1f6b3a;border-radius:4px 12px 12px 4px;padding:.5em .8em .5em .9em;margin-left:-.2em;margin-right:-.2em}
+.cs-pais{flex-wrap:wrap;margin:6px 0 12px}
+.cs-pais select{font:700 18px/1.2 var(--fuente-texto,sans-serif);color:#1e3a8a;background:rgba(255,214,120,.18);border:0;border-bottom:2.5px dotted #b98b4e;padding:5px 26px 4px 6px;outline:none;max-width:100%;cursor:pointer}
+.cs-pais select:focus,.cs-pais select:focus-visible{border-bottom-color:#c41e2d;border-bottom-style:solid;outline:none}
+.cs-mem-sup{font:700 clamp(9px,1.5vw,12px)/1 "CS Cinzel",serif;letter-spacing:.32em;color:#1f6b3a;text-transform:uppercase}
+.cs-mem-polo{font:700 clamp(30px,6.4vw,52px)/1.05 "CS Cinzel",serif;letter-spacing:.06em;margin:4px 0 2px;background:linear-gradient(180deg,#e9b84f,#a8731f 55%,#d9a441);-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 1px 0 rgba(255,255,255,.6))}
+.cs-mem-inf{font:italic 600 clamp(13px,2.3vw,18px)/1.1 "CS Cormorant",serif;color:#8b1a24}
+.cs-divisor{display:block;width:min(360px,70%);height:auto;margin:10px auto 6px;position:relative;z-index:2}
+.cs-fecha{position:relative;z-index:2;text-align:right;font-style:italic;font-weight:600;margin:6px 0 4px;color:#6b4423;font-size:calc(var(--fs)*.9)}
+.cs-saludo{position:relative;z-index:2;font:400 calc(var(--fs)*2.05)/1.15 "CS Vibes","Guion",cursive;color:#9e1a2b;margin:2px 0 8px}
+.cs-cuerpo{position:relative;z-index:2}
+.cs-cuerpo p{margin:0 0 .72em;text-indent:1.4em;text-align:justify;hyphens:auto;-webkit-hyphens:auto;font-weight:500}
+.cs-cuerpo p:first-child{text-indent:0}
+.cs-cuerpo p.capital:first-child:first-letter{font:400 calc(var(--fs)*3.1)/.8 "CS Vibes",cursive;float:left;margin:.08em .08em 0 0;color:#a3172a}
+.cs-eco{font-style:italic;font-weight:700;color:#7a1420}
+.cs-pie{position:relative;z-index:2;display:flex;align-items:center;justify-content:space-between;gap:12px;margin-top:6px}
+.cs-lacre{position:relative;flex:none;width:clamp(78px,14vw,108px);aspect-ratio:1;transform:rotate(-10deg)}
+.cs-lacre img{width:100%;height:100%;display:block;filter:drop-shadow(0 4px 4px rgba(60,0,0,.35))}
+.cs-lacre span{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font:700 clamp(19px,3.4vw,27px)/1 "CS Cinzel",serif;color:#f7c98a;text-shadow:0 -1px 0 rgba(80,0,0,.6),0 1px 0 rgba(255,220,180,.3)}
+.cs-acebo-lacre{position:absolute;width:70%;left:-26%;bottom:-18%;transform:rotate(-24deg)}
+.cs-firma-bloque{text-align:center;flex:1;max-width:60%;margin-left:auto}
+.cs-desp{margin:0;font-style:italic;font-weight:600;font-size:calc(var(--fs)*1.02)}
+.cs-firma{margin:-.05em 0 -.25em;font:400 calc(var(--fs)*3.4)/1.1 "CS Firma","CS Vibes",cursive;color:#7d1020}
+.cs-floritura{display:block;width:78%;height:auto;margin:0 auto}
+.cs-firma-sub{margin:0;font:700 calc(var(--fs)*.62)/1 "CS Cinzel",serif;letter-spacing:.24em;color:#1f6b3a;text-transform:uppercase}
+.cs-pd{position:relative;z-index:2;margin:12px 0 0;font-style:italic;font-weight:600;font-size:calc(var(--fs)*.92);color:#5d3a1c}
+.cs-logo-pie{position:relative;z-index:2;display:block;width:clamp(44px,7vw,58px);height:auto;margin:10px auto 0;opacity:.95}
+@media (max-width:560px){.cs-mem-polo{font-size:25px;white-space:nowrap}.cs-santa{width:80px}.cs-elfo-mini{width:27px}.cs-elfos .cs-elfo-mini+.cs-elfo-mini{margin-left:-4px}.cs-membrete{gap:8px}.cs-hoja{--fs:17px;padding:44px 26px 34px}.cs-cuerpo p{text-align:left;hyphens:manual}.cs-firma-bloque{max-width:66%}}
+.cs-botones{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;width:min(780px,100%);margin:18px auto 0}
+.cs-botones .boton{flex:1 1 200px}
+.cs-nota{width:min(780px,100%);margin:10px auto 0;text-align:center;font-size:13px;font-weight:700;color:rgba(255,248,232,.85);text-shadow:0 1px 3px rgba(0,0,20,.9)}
+
+/* ---------- Copia para imprimir (una sola hoja A4) ---------- */
+#cs-print{position:fixed;left:-12000px;top:0;width:210mm;height:297mm;overflow:hidden;background:#fff;z-index:-1}
+#cs-print .cs-carta{width:210mm;height:297mm;margin:0}
+#cs-print .cs-hoja{width:210mm;height:297mm;border-radius:0;box-shadow:none;padding:19mm 19mm 13mm;display:flex;flex-direction:column}
+#cs-print .cs-baston{inset:6mm;border-width:3.2mm}
+#cs-print .cs-oro{inset:11.5mm}
+#cs-print .cs-esq{width:38mm}
+#cs-print .cs-esq.tl{left:2.5mm;top:2.5mm}#cs-print .cs-esq.tr{right:2.5mm;top:2.5mm}#cs-print .cs-esq.bl{left:2.5mm;bottom:2.5mm}#cs-print .cs-esq.br{right:2.5mm;bottom:2.5mm}
+#cs-print .cs-santa{width:31mm}#cs-print .cs-elfo-mini{width:12mm}#cs-print .cs-elfos .cs-elfo-mini+.cs-elfo-mini{margin-left:-1.5mm}
+#cs-print .cs-cuerpo p.cs-cuida{text-align:left;hyphens:manual}
+#cs-print .cs-mem-sup{font-size:9px}#cs-print .cs-mem-polo{font-size:42px}#cs-print .cs-mem-inf{font-size:15px}
+#cs-print .cs-cuerpo p{text-align:justify;hyphens:auto}
+#cs-print .cs-lacre{width:27mm}#cs-print .cs-lacre span{font-size:24px}
+#cs-print .cs-logo-pie{width:15mm;margin-top:auto}
+#cs-print .cs-pie{margin-top:4px}
+@media print{
+  @page{size:A4;margin:0}
+  html,body.cs-imprime{height:auto!important;overflow:visible!important;background:#fff!important}
+  body.cs-imprime>*:not(#cs-print){display:none!important}
+  body.cs-imprime #cs-print{position:static!important;left:auto;display:block!important;width:210mm;height:296.6mm;z-index:auto}
+  #cs-print *{-webkit-print-color-adjust:exact;print-color-adjust:exact}
+}
+@media (prefers-reduced-motion:reduce){.cs-carta.revela,.cs-elfo-asoma,.cs-pluma{animation:none}}
+
+/* ---------- Oficina de cartas (escena de siempre + dos sitios para tocar) ---------- */
+body.cs-en-oficina #ver-otra-vez,body.cs-en-oficina #saltar{display:none!important}
+.cs-oficina{position:fixed;inset:0;z-index:50;overflow:hidden;background:#0a1230;animation:cs-aparece .45s both}
+.cs-of-fondo{position:absolute;inset:-30px;background:url(correos.webp) center/cover no-repeat;filter:blur(16px) brightness(.55)}
+.cs-of-lienzo{position:absolute;left:0;top:0;transform-origin:0 0}
+.cs-of-img{position:absolute;inset:0;width:100%;height:100%;display:block;user-select:none;-webkit-user-select:none}
+.cs-of-luz{position:absolute;inset:0;pointer-events:none;opacity:0;transition:opacity .6s}
+/* retoque suave y reversible (sin tocar la imagen): un poco más de calidez y contraste, viñeta y un halo cálido sobre el buzón */
+.cs-retoque .cs-of-img{filter:saturate(1.08) contrast(1.05) brightness(1.03)}
+.cs-retoque .cs-of-luz{opacity:1;background:
+  radial-gradient(ellipse 22% 34% at 16% 60%,rgba(255,196,110,.30),rgba(255,196,110,0) 70%),
+  radial-gradient(ellipse 30% 22% at 50% 4%,rgba(255,214,140,.16),rgba(255,214,140,0) 70%),
+  radial-gradient(ellipse 26% 22% at 84% 6%,rgba(255,214,140,.14),rgba(255,214,140,0) 70%),
+  radial-gradient(ellipse 75% 70% at 45% 55%,rgba(0,0,0,0) 52%,rgba(10,4,0,.40) 100%);mix-blend-mode:normal}
+.cs-hot{position:absolute;padding:0;margin:0;border:0;background:transparent;cursor:pointer;border-radius:46% 46% 14% 14%/30% 30% 8% 8%;-webkit-tap-highlight-color:transparent}
+.cs-hot-juego{border-radius:44%}
+.cs-aura{position:absolute;inset:-4%;border-radius:inherit;background:radial-gradient(ellipse at 50% 50%,rgba(255,226,150,.30),rgba(255,226,150,.08) 55%,rgba(255,226,150,0) 72%);box-shadow:0 0 0 2px rgba(255,222,150,.0);animation:cs-late 2.4s ease-in-out infinite;pointer-events:none}
+.cs-hot-juego .cs-aura{animation-delay:1.2s}
+@keyframes cs-late{0%,100%{opacity:.35;transform:scale(.98)}50%{opacity:1;transform:scale(1.02)}}
+.cs-hot:hover .cs-aura,.cs-hot:focus-visible .cs-aura{opacity:1;animation:none;background:radial-gradient(ellipse at 50% 50%,rgba(255,232,160,.42),rgba(255,226,150,.12) 55%,rgba(255,226,150,0) 74%)}
+.cs-hot:focus{outline:none}
+.cs-hot:focus-visible{outline:none}
+.cs-hot:focus-visible .cs-aura{opacity:1;animation:none;background:radial-gradient(ellipse at 50% 50%,rgba(255,226,150,.26),rgba(255,226,150,.08) 55%,rgba(255,226,150,0) 74%)}
+.cs-brillos{position:absolute;inset:0;pointer-events:none}
+.cs-brillos i{position:absolute;width:calc(var(--sc,1)*46px);height:calc(var(--sc,1)*46px);min-width:10px;min-height:10px;margin:calc(var(--sc,1)*-23px);background:radial-gradient(circle,#fff 0,#ffe9a0 30%,rgba(255,214,120,0) 70%);clip-path:polygon(50% 0,58% 42%,100% 50%,58% 58%,50% 100%,42% 58%,0 50%,42% 42%);animation:cs-titila 2.6s ease-in-out infinite;opacity:0}
+@keyframes cs-titila{0%,100%{opacity:0;transform:scale(.4) rotate(0)}45%{opacity:1;transform:scale(1) rotate(45deg)}70%{opacity:0;transform:scale(.6) rotate(90deg)}}
+.cs-etiqueta{position:absolute;left:50%;display:flex;align-items:center;gap:8px;width:max-content;max-width:min(240px,42vw);padding:7px 14px 7px 9px;border-radius:999px;background:rgba(8,16,48,.88);border:2px solid var(--oro2,#f0b84a);color:#fff;text-align:left;box-shadow:0 6px 18px rgba(0,0,20,.55),0 0 18px rgba(255,200,110,.35);pointer-events:auto;cursor:pointer;transition:transform .2s}
+.cs-et-arriba{bottom:100%;transform:translate(-50%,-10px)}
+.cs-et-abajo{top:100%;transform:translate(-50%,8px)}
+.cs-hot:hover .cs-et-arriba,.cs-hot:focus-visible .cs-et-arriba{transform:translate(-50%,-14px) scale(1.05)}
+.cs-hot:hover .cs-et-abajo,.cs-hot:focus-visible .cs-et-abajo{transform:translate(-50%,12px) scale(1.05)}
+.cs-et-ico{font-size:24px;line-height:1;flex:none;animation:cs-bota 2.4s ease-in-out infinite}
+@keyframes cs-bota{0%,100%{transform:translateY(0)}50%{transform:translateY(-3px)}}
+.cs-et-txt{display:flex;flex-direction:column;line-height:1.1}
+.cs-et-txt b{font-family:var(--fuente-titulo,cursive);font-weight:700;font-size:19px;color:var(--oro,#ffd678)}
+.cs-et-txt small{font-weight:800;font-size:13px;color:#fff8e8}
+.cs-of-barra{position:absolute;left:0;right:0;top:0;z-index:3;padding:12px 200px 22px calc(var(--lw,70px) + 30px);background:linear-gradient(180deg,rgba(6,12,40,.85),rgba(6,12,40,0));pointer-events:none}
+.cs-of-barra h2{margin:0;font-family:var(--fuente-titulo,cursive);font-weight:700;font-size:clamp(20px,3.2vw,30px);color:var(--crema,#fff8e8);text-shadow:0 0 12px rgba(255,190,90,.5),0 2px 4px rgba(0,0,20,.8);line-height:1.1}
+.cs-of-volver{position:absolute;right:66px;top:12px;z-index:4;display:inline-flex;align-items:center;justify-content:center;height:48px;padding:0 18px;gap:8px;font:800 15px/1 var(--fuente-texto,sans-serif);white-space:nowrap;border:1px solid rgba(255,236,190,.7);background:rgba(10,18,48,.6);color:#fff3d6;border-radius:999px;backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);cursor:pointer;box-shadow:0 0 14px rgba(255,205,120,.4)}
+.cs-of-pista{position:absolute;left:50%;bottom:calc(22px + env(safe-area-inset-bottom));transform:translateX(-50%);z-index:3;margin:0;padding:8px 18px;border-radius:20px;background:rgba(8,16,48,.82);border:1px solid rgba(255,222,150,.6);font-weight:800;font-size:15px;color:#fff;white-space:nowrap;pointer-events:none;animation:cs-aparece 1s .8s both}
+@media (max-width:760px) and (min-height:501px){
+  .cs-of-barra{padding:8px 104px 18px calc(var(--lw,52px) + 20px)}
+  .cs-of-barra h2{font-size:18px}
+  .cs-of-volver{right:max(50px,calc(env(safe-area-inset-right) + 50px));top:6px}
+  .cs-of-volver{height:38px;width:38px;padding:0;font-size:17px}.cs-of-volver .ac-txt{display:none}
+  .cs-etiqueta{padding:5px 10px 5px 7px;gap:6px;max-width:44vw}
+  .cs-et-ico{font-size:19px}.cs-et-txt b{font-size:15px}.cs-et-txt small{font-size:11.5px}
+  .cs-of-pista{font-size:13px;white-space:normal;width:max-content;max-width:calc(100% - 30px);text-align:center}
+}
+@media (prefers-reduced-motion:reduce){.cs-aura,.cs-brillos i,.cs-et-ico{animation:none}.cs-brillos i{opacity:.7}}
+
+.cs-oficina.cs-encajada .cs-of-lienzo{-webkit-mask-image:linear-gradient(180deg,transparent 0,#000 7%,#000 93%,transparent 100%);mask-image:linear-gradient(180deg,transparent 0,#000 7%,#000 93%,transparent 100%)}
+
+/* ---------- v3: sacos añadidos en el suelo del centro y desplazamiento lateral en pantallas estrechas ---------- */
+.cs-saco-extra{position:absolute;display:block;pointer-events:none;user-select:none;-webkit-user-select:none}
+.cs-retoque .cs-saco-extra{filter:saturate(1.08) contrast(1.05) brightness(1.03)}
+.cs-of-lienzo.cs-anima{transition:transform .5s cubic-bezier(.25,.8,.3,1)}
+.cs-pan{touch-action:pan-y}
+.cs-pan-btn{display:none}
+.cs-pista-pan{display:none}
+.cs-oficina.cs-pan .cs-pan-btn{position:absolute;bottom:calc(76px + env(safe-area-inset-bottom));z-index:5;display:flex;align-items:center;gap:4px;padding:9px 10px;border-radius:999px;border:2px solid var(--oro2,#f0b84a);background:rgba(8,16,48,.9);color:#fff;font:800 13px/1.1 var(--fuente-texto,sans-serif);box-shadow:0 6px 18px rgba(0,0,20,.6),0 0 18px rgba(255,200,110,.45);cursor:pointer;max-width:92px;text-align:left}
+.cs-oficina.cs-pan .cs-pan-btn b{font-size:26px;line-height:.8;color:var(--oro,#ffd678);animation:cs-flecha 1.4s ease-in-out infinite}
+.cs-oficina.cs-pan .cs-pan-der{right:6px}
+.cs-oficina.cs-pan .cs-pan-izq{left:6px}
+@keyframes cs-flecha{0%,100%{transform:translateX(0)}50%{transform:translateX(4px)}}
+.cs-oficina.cs-pan.cs-viendo-derecha .cs-pan-der{display:none}
+.cs-oficina.cs-pan:not(.cs-viendo-derecha) .cs-pan-izq{display:none}
+.cs-oficina.cs-pan .cs-pista-pan{display:block}
+.cs-oficina.cs-pan.cs-viendo-derecha .cs-pista-fija{display:none}
+.cs-oficina.cs-pan.cs-viendo-derecha .cs-pista-pan{display:none}
+.cs-oficina.cs-pan.cs-viendo-derecha .cs-of-pista:after{content:"Toca el escritorio para jugar a las parejas"}
+@media (prefers-reduced-motion:reduce){.cs-pan-btn b{animation:none}}
+
+/* ---------- v5: el elfo del papel se ve entero (gorro incluido) y el papel es más grande ---------- */
+@media (max-width:560px){.cs-papel{margin-top:46px}.cs-texto{min-height:clamp(300px,40vh,400px)}}
+
+/* ---------- v6: lucecitas del arbol que se encienden y se apagan ---------- */
+.cs-luces{position:absolute;display:block;pointer-events:none}
+.cs-luces i{position:absolute;width:1.35%;aspect-ratio:1;border-radius:50%;transform:translate(-50%,-50%);animation:cs-titila 3s ease-in-out infinite}
+.cs-lz-b{background:#fff8dc;box-shadow:0 0 2px 1px rgba(255,236,180,.8),0 0 5px 2px rgba(255,200,110,.3)}
+.cs-lz-o{background:#ffd36a;box-shadow:0 0 2px 1px rgba(255,196,80,.8),0 0 5px 2px rgba(255,170,60,.3)}
+.cs-lz-d{background:#ff7a6a;box-shadow:0 0 2px 1px rgba(255,90,80,.7),0 0 5px 2px rgba(230,60,50,.25)}
+.cs-lz-v{background:#9cf0a0;box-shadow:0 0 2px 1px rgba(110,230,120,.7),0 0 5px 2px rgba(70,200,90,.25)}
+@keyframes cs-titila{0%,100%{opacity:.18;transform:translate(-50%,-50%) scale(.75)}40%{opacity:1;transform:translate(-50%,-50%) scale(1)}62%{opacity:.7}}
+@media (prefers-reduced-motion:reduce){.cs-luces i{animation:none;opacity:.85}}
