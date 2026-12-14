@@ -86,7 +86,7 @@ function frenteTrozos(si){
   var c=document.getElementById('aldea-frente-trozos'); if(c)c.parentNode.removeChild(c); frente.style.display='';
   if(!si)return; c=document.createElement('div'); c.id='aldea-frente-trozos'; c.setAttribute('aria-hidden','true'); c.style.cssText='position:absolute;inset:0;pointer-events:none';
   TROZOS_FRENTE.forEach(function(t){var d=document.createElement('div'); d.style.cssText='position:absolute;overflow:hidden;pointer-events:none;left:'+t[0]+'%;top:'+t[1]+'%;width:'+t[2]+'%;height:'+t[3]+'%';
-    var i=document.createElement('img'); i.src='assets/aldea-frente-escritorio.webp?v=r32'; i.alt=''; i.draggable=false; i.style.cssText='position:absolute;max-width:none;width:'+t[4]+'%;height:'+t[5]+'%;left:'+t[6]+'%;top:'+t[7]+'%'; d.appendChild(i); c.appendChild(d);});
+    var i=document.createElement('img'); i.src='assets/aldea-frente-escritorio.webp?v=r35'; i.alt=''; i.draggable=false; i.style.cssText='position:absolute;max-width:none;width:'+t[4]+'%;height:'+t[5]+'%;left:'+t[6]+'%;top:'+t[7]+'%'; d.appendChild(i); c.appendChild(d);});
   frente.parentNode.insertBefore(c,frente.nextSibling); frente.style.display='none';
 }
 /* ronda 30: en un ordenador con la ventana baja (o con zoom) la aldea usa el diseño apaisado del móvil girado; ahí la capa de delante
@@ -132,7 +132,7 @@ function construir(m){
     sitiosEl.appendChild(b);
   });
   var v=VIDA[m];
-  fondoTorreEl.innerHTML=''; frente.src=m==='m'?'assets/aldea-frente-movil.webp':(tm?'assets/aldea-frente-torre-movil.webp':'assets/aldea-frente-escritorio.webp?v=r32');   // ronda 27: delante de los elfos que caminan
+  fondoTorreEl.innerHTML=''; frente.src=m==='m'?'assets/aldea-frente-movil.webp':(tm?'assets/aldea-frente-torre-movil.webp':'assets/aldea-frente-escritorio.webp?v=r35');   // ronda 27: delante de los elfos que caminan
   frenteTrozos(m==='e'&&!tm);
   frenteCabezas(m==='e'&&tm&&noEsTelefono());   // ronda 31: no depende del ratón (portátiles táctiles); en un teléfono de verdad no se aplica
   var co=tc?null:SITIOS[5].colina[m]; if(co){var col=document.createElement('div'); col.className='colina'; col.innerHTML='<img src="assets/colina.webp" alt="" draggable="false">'; col.style.left=co.x+'%'; col.style.top=(co.b-co.h)+'%'; col.style.width=co.w+'%'; col.style.height=co.h+'%'; fondoTorreEl.appendChild(col);}
