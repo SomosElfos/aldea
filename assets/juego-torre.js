@@ -1,0 +1,428 @@
+/* Torre de control del Polo Norte · seguimiento de Papá Noel en Nochebuena (mapa sin conexión, sin servicios externos) */
+(function(){
+'use strict';
+var S=window.Somos;
+var MAPA=window.SOMOS_MAPA, RUTA=window.SOMOS_RUTA;
+var PARAM=new URLSearchParams(location.search).get('torre');
+var VER=new URLSearchParams(location.search).get('ver');
+var PREVIEW=!!window.SOMOS_PREVIEW||VER==='salida';   // solo en la versión de prueba: botón para ver la salida de Papá Noel sin esperar
+var DEMO=PARAM==='demo', FORZAR=PARAM; // ?torre=demo (recorrido acelerado), ?torre=pre (abierta, antes de salir), ?torre=fin (abierta, ya terminado)
+var APERTURA=new Date(2026,11,24,0,0,0).getTime();            // 24 de diciembre, hora local de quien visita
+var SALIDA=Date.UTC(2026,11,24,10,0,0);                        // medianoche del huso más al este (UTC+14)
+var DEMO_MS=230000, DEMO_ESPERA=3500, FIN_DEMO=6000, DEMO_CUENTA=10000, VIDEO_MAX_MIN=10;
+var MESES=['enero','febrero','marzo','abril','mayo','junio','julio','agosto','septiembre','octubre','noviembre','diciembre'];
+
+/* ---------- utilidades ---------- */
+function fmt(n){n=Math.round(n); var s=String(Math.abs(n)),o=''; while(s.length>3){o='.'+s.slice(-3)+o; s=s.slice(0,-3);} return (n<0?'-':'')+s+o;}
+function fmtM(n){return fmt(n/1e6)+' M';}
+function liso(x){x=Math.max(0,Math.min(1,x)); return x*x*(3-2*x);}
+function abierta(){return true;}
+var TIENE_VIDEO=true;   // vídeo de salida assets/salida-papa-noel.mp4 (póster assets/salida-papa-noel-poster.jpg)
+function cuenta(ms){
+  var m=Math.max(0,Math.floor(ms/60000)), d=Math.floor(m/1440), h=Math.floor(m%1440/60), mi=m%60, p=[];
+  if(d)p.push(d+(d===1?' día':' días')); if(d||h)p.push(h+(h===1?' hora':' horas')); p.push(mi+(mi===1?' minuto':' minutos'));
+  return p.length>1?p.slice(0,-1).join(', ')+' y '+p[p.length-1]:p[0];
+}
+S.Torre={dbg:function(){return st;},abierta:abierta,demo:DEMO,textoRotulo:function(){return DEMO?'Demostración · Salida de Papá Noel':(Date.now()>=SALIDA?'¡Sigue a Papá Noel por el mundo!':'Salida de Papá Noel · 24 dic, 11:00h');}};
+
+/* ---------- datos de la ruta ---------- */
+var paradas=[], paises={}, mundoTotal=0;
+(function(){
+  var peso={};
+  RUTA.forEach(function(p){ paises[p[0]]=paises[p[0]]||{nombre:p[0],id:p[1],ninos:0,total:0}; paises[p[0]].ninos+=p[2]; if(p[1])paises[p[0]].id=p[1];
+    p[3].forEach(function(c){peso[p[0]]=(peso[p[0]]||0)+(c[3]||1);}); });
+  RUTA.forEach(function(p){ p[3].forEach(function(c){
+    var g=paises[p[0]].ninos*1e6*(c[3]||1)/peso[p[0]];
+    paradas.push({pais:p[0],ciudad:c[0],lat:c[1],lon:c[2],X:(c[2]+30)*10,Y:(84-c[1])*10,g:g}); paises[p[0]].total+=g; mundoTotal+=g;
+  });});
+})();
+var N=paradas.length;
+// instantes de llegada a cada parada: reales (medianoche solar de cada lugar) y de demostración
+var treal=[], tdemo=[];
+(function(){
+  // hora real: medianoche solar de cada lugar, suavizada para que el orden sea siempre hacia el oeste (regresión isotónica)
+  // y mezclada con un reparto uniforme de las paradas, para que ninguna zona pase «de golpe» y haya una parada visible cada pocos minutos
+  var REF=paradas[0].lon, sol=paradas.map(function(p){return (REF-p.lon)/15*3600000;});   // primera parada (Kiritimati, UTC+14) a las 11:00
+  var bl=[]; sol.forEach(function(v){ bl.push([v,1]); while(bl.length>1&&bl[bl.length-2][0]>bl[bl.length-1][0]){var b=bl.pop(),a=bl.pop(),w=a[1]+b[1]; bl.push([(a[0]*a[1]+b[0]*b[1])/w,w]);} });
+  var iso=[]; bl.forEach(function(b){for(var k=0;k<b[1];k++)iso.push(b[0]);});
+  var LAM=0.35, A=iso[0], B=iso[N-1];
+  for(var q=0;q<N;q++)treal.push(SALIDA+(1-LAM)*iso[q]+LAM*(A+(B-A)*q/(N-1)));
+  for(q=1;q<N;q++){ if(treal[q]<treal[q-1]+45000)treal[q]=treal[q-1]+45000; }
+  // demostración: reparto casi uniforme con algo más de tiempo en los saltos largos
+  var d=[0]; for(var i=1;i<N;i++){var a=paradas[i-1],b=paradas[i]; var dist=Math.hypot(a.lon-b.lon,a.lat-b.lat); d.push(1+Math.min(dist,40)*0.012);}
+  var cum=[0]; for(i=1;i<N;i++)cum.push(cum[i-1]+d[i]); var k=(DEMO_MS-DEMO_ESPERA-FIN_DEMO)/cum[N-1];
+  for(i=0;i<N;i++)tdemo.push(DEMO_ESPERA+cum[i]*k);
+})();
+// salida desde el Polo Norte: primera «parada» del recorrido, sin regalos; de ahí vuela al primer sitio donde llega la noche (Kiritimati, UTC+14)
+var POLO={pais:'Polo Norte',ciudad:'Polo Norte',lat:80,lon:205,X:(205+30)*10,Y:(84-80)*10,g:0,polo:true};
+paises['Polo Norte']={nombre:'Polo Norte',id:0,ninos:0,total:0};
+paradas.unshift(POLO); N=paradas.length;
+(function(){ var DR=15*60000, DD=4500;
+  treal=[SALIDA].concat(treal.map(function(t){return t+DR;}));
+  tdemo=[DEMO_ESPERA].concat(tdemo.map(function(t){return t+DD;})); })();
+var tt=DEMO?tdemo:treal;
+function activaDemo(){DEMO=true; tt=tdemo; S.Torre.demo=true;}
+var FIN_REAL=treal[N-1]+3600000;
+
+/* ---------- trayectoria suave (Catmull-Rom sobre longitud y latitud continuas) ---------- */
+function P(i){i=Math.max(0,Math.min(N-1,i)); return paradas[i];}
+function cr(a,b,c,d,t){var t2=t*t,t3=t2*t; return 0.5*((2*b)+(-a+c)*t+(2*a-5*b+4*c-d)*t2+(-a+3*b-3*c+d)*t3);}
+function pos(i,f){var a=P(i-1),b=P(i),c=P(i+1),d=P(i+2); return {X:cr(a.X,b.X,c.X,d.X,f),Y:cr(a.Y,b.Y,c.Y,d.Y,f)};}
+var RMIN=1e9,RMAX=-1e9; var estela=[]; (function(){for(var i=0;i<N-1;i++){for(var k=0;k<14;k++){var q=pos(i,k/14); q.i=i; estela.push(q);}} var u=P(N-1); estela.push({X:u.X,Y:u.Y,i:N-1}); estela.forEach(function(q){RMIN=Math.min(RMIN,q.X); RMAX=Math.max(RMAX,q.X);});})();
+
+/* ---------- estado según el reloj ---------- */
+function reloj(){return DEMO?st.dreloj:(FORZAR==='fin'?FIN_REAL+1:Date.now());}
+function fin(){return DEMO?tt[N-1]+FIN_DEMO:FIN_REAL;}
+function situa(c){
+  if(c<tt[0])return {fase:'pre',i:0,f:0,X:paradas[0].X,Y:paradas[0].Y};
+  if(c>=tt[N-1])return {fase:c>=fin()?'fin':'ultima',i:N-1,f:0,X:paradas[N-1].X,Y:paradas[N-1].Y};
+  var lo=0,hi=N-1; while(hi-lo>1){var m=(lo+hi)>>1; if(tt[m]<=c)lo=m; else hi=m;}
+  var f=(c-tt[lo])/(tt[lo+1]-tt[lo]), q=pos(lo,liso(f)); return {fase:'vuelo',i:lo,f:f,X:q.X,Y:q.Y};
+}
+function ventana(i){var a=i>0?tt[i]-tt[i-1]:1e12,b=i<N-1?tt[i+1]-tt[i]:1e12; return 0.35*Math.min(a,b,DEMO?4000:1800000);}
+function repartidos(c,i){var v=ventana(i); return paradas[i].g*liso((c-(tt[i]-v))/(2*v));}
+
+/* ---------- dibujo ---------- */
+var st=null;
+function regalo(c,x,y,s,col,pop){
+  c.save(); c.translate(x,y); c.scale(pop,pop); var w=s;
+  c.fillStyle=col[0]; c.strokeStyle='rgba(0,0,0,.45)'; c.lineWidth=1; c.fillRect(-w/2,-w/2,w,w); c.strokeRect(-w/2,-w/2,w,w);
+  c.fillStyle=col[1]; c.fillRect(-w*.11,-w/2,w*.22,w); c.fillRect(-w/2,-w*.11,w,w*.22);
+  c.beginPath(); c.arc(-w*.16,-w*.58,w*.17,0,6.283); c.arc(w*.16,-w*.58,w*.17,0,6.283); c.fill(); c.restore();
+}
+var COL=[['#e8192c','#ffe27a'],['#1fa04f','#ffffff'],['#2f7bff','#ffe27a'],['#ffb81c','#e8192c'],['#b13cff','#ffffff']];
+var brilloReno=null, brilloOro=null, brilloEstela=null;
+function luz(c,x,y,r,col){var g=c.createRadialGradient(x,y,0,x,y,r); g.addColorStop(0,col); g.addColorStop(1,'rgba(255,210,110,0)'); c.fillStyle=g; c.beginPath(); c.arc(x,y,r,0,6.283); c.fill();}
+// un reno de perfil mirando a la izquierda, con movimiento de galope
+function reno(c,rx,ry,t,fase,rudolph,esc){
+  c.save(); c.translate(rx,ry); c.scale(esc,esc);
+  var gal=t*11+fase, salto=Math.sin(gal)*1.6;
+  c.translate(0,salto);
+  var p1=Math.sin(gal), p2=Math.sin(gal+Math.PI), p3=Math.sin(gal+Math.PI*.5), p4=Math.sin(gal-Math.PI*.5);
+  // patas (dos pares, desfasados)
+  c.strokeStyle='#6b3d1c'; c.lineWidth=2.3;
+  c.beginPath();
+  c.moveTo(-6,4); c.quadraticCurveTo(-7+p1*5,9,-9+p1*8,14);     // delantera
+  c.moveTo(-3,4.5); c.quadraticCurveTo(-3+p3*5,9,-4+p3*8,14.5);
+  c.moveTo(7,4); c.quadraticCurveTo(8+p2*5,9,6+p2*8,14);        // trasera
+  c.moveTo(10,4.5); c.quadraticCurveTo(11+p4*5,9,10+p4*8,14.5);
+  c.stroke();
+  c.strokeStyle='#2a160a'; c.lineWidth=1.4;
+  [[-9+p1*8,14],[-4+p3*8,14.5],[6+p2*8,14],[10+p4*8,14.5]].forEach(function(q){c.beginPath(); c.moveTo(q[0]-1.3,q[1]); c.lineTo(q[0]+1.3,q[1]); c.stroke();});
+  // cola
+  c.fillStyle='#f3e3c8'; c.beginPath(); c.ellipse(13.5,-1,2.6,1.8,-.6,0,6.283); c.fill();
+  // cuerpo
+  var cuerpo=c.createLinearGradient(0,-6,0,7); cuerpo.addColorStop(0,'#c98a4b'); cuerpo.addColorStop(.55,'#a5672f'); cuerpo.addColorStop(1,'#7c4720');
+  c.fillStyle=cuerpo; c.beginPath(); c.ellipse(1,0,13,6.2,-.04,0,6.283); c.fill();
+  c.fillStyle='rgba(255,236,200,.35)'; c.beginPath(); c.ellipse(-1,-2.6,9,2.2,-.05,0,6.283); c.fill();
+  // cuello y cabeza
+  c.fillStyle='#a5672f'; c.beginPath(); c.moveTo(-8,-3); c.quadraticCurveTo(-12,-8,-13,-11); c.lineTo(-8,-12); c.quadraticCurveTo(-7,-7,-4,-4); c.closePath(); c.fill();
+  c.fillStyle='#b9773b'; c.beginPath(); c.ellipse(-13.5,-12.5,6,4.2,-.35,0,6.283); c.fill();
+  c.fillStyle='#8a5226'; c.beginPath(); c.ellipse(-18.5,-13.8,3.2,2.2,-.25,0,6.283); c.fill(); // hocico
+  // oreja
+  c.fillStyle='#9a5c2c'; c.beginPath(); c.ellipse(-9.5,-16.2,3.2,1.4,-.9,0,6.283); c.fill();
+  c.fillStyle='#f1c9a5'; c.beginPath(); c.ellipse(-9.6,-16.2,1.8,.7,-.9,0,6.283); c.fill();
+  // ojo
+  c.fillStyle='#1d0f06'; c.beginPath(); c.arc(-13.6,-13.6,1.05,0,6.283); c.fill();
+  c.fillStyle='#fff'; c.beginPath(); c.arc(-13.9,-14,0.4,0,6.283); c.fill();
+  // cornamenta dorada-marfil
+  c.strokeStyle='#f0dcae'; c.lineWidth=1.7; c.lineCap='round';
+  c.beginPath(); c.moveTo(-11.5,-16); c.quadraticCurveTo(-12,-22,-15,-25); c.moveTo(-12.3,-20.5); c.lineTo(-16.5,-21.5); c.moveTo(-13.5,-23); c.lineTo(-12,-27);
+  c.moveTo(-10.5,-16.2); c.quadraticCurveTo(-8,-21,-6.5,-24.5); c.moveTo(-8.6,-20); c.lineTo(-4.5,-21); c.stroke();
+  // nariz
+  if(rudolph){
+    var pulso=.8+.2*Math.sin(t*5);
+    luz(c,-20.5,-13.8,11*pulso,'rgba(255,40,40,.85)');
+    c.fillStyle='#ff2a2a'; c.beginPath(); c.arc(-20.6,-13.9,2.3,0,6.283); c.fill();
+    c.fillStyle='#ffd0d0'; c.beginPath(); c.arc(-21.2,-14.5,0.8,0,6.283); c.fill();
+  } else { c.fillStyle='#2a160a'; c.beginPath(); c.arc(-20.8,-14,1.2,0,6.283); c.fill(); }
+  c.restore();
+}
+function trineo(c,x,y,S,dir,t){
+  c.save(); c.translate(x,y); c.scale(dir*S/90,S/90); c.lineJoin='round'; c.lineCap='round';
+  // halo dorado suave
+  luz(c,-10,0,95,'rgba(255,214,120,.28)');
+  var bob=Math.sin(t*3.2)*1.4; c.translate(0,bob);
+  // ---- equipo de renos en fila (Rudolph delante) ----
+  var renos=[[-118,-7,0,true,.92],[-94,-2,1.3,false,.96],[-70,2,2.6,false,1],[-47,5,3.9,false,1.02]];
+  // riendas doradas
+  c.strokeStyle='rgba(255,214,110,.95)'; c.lineWidth=1.1;
+  c.beginPath(); c.moveTo(-16,4); c.quadraticCurveTo(-60,-2,-116,-12); c.stroke();
+  c.beginPath(); c.moveTo(-16,6); c.quadraticCurveTo(-50,6,-92,-6); c.stroke();
+  renos.forEach(function(r){ reno(c,r[0],r[1],t,r[2],r[3],r[4]); });
+  c.save(); c.scale(-1,1);   // el trineo mira hacia los renos
+  // ---- trineo rojo y dorado ----
+  // patines
+  c.strokeStyle='#f2c14e'; c.lineWidth=3;
+  c.beginPath(); c.moveTo(-30,22); c.quadraticCurveTo(-8,24,30,22); c.quadraticCurveTo(46,20,44,8); c.quadraticCurveTo(43,3,38,4); c.stroke();
+  c.strokeStyle='#b8860b'; c.lineWidth=1;
+  c.beginPath(); c.moveTo(-28,23.2); c.quadraticCurveTo(-8,25,30,23.2); c.stroke();
+  c.strokeStyle='#e0a416'; c.lineWidth=2.2;
+  c.beginPath(); c.moveTo(-18,21.5); c.lineTo(-18,13); c.moveTo(20,21.5); c.lineTo(20,13); c.moveTo(2,22); c.lineTo(2,13); c.stroke();
+  // cuerpo
+  var rojo=c.createLinearGradient(0,-8,0,16); rojo.addColorStop(0,'#f0303f'); rojo.addColorStop(.5,'#d4142a'); rojo.addColorStop(1,'#8e0a1a');
+  c.fillStyle=rojo; c.beginPath();
+  c.moveTo(-22,-6); c.quadraticCurveTo(-26,2,-20,12); c.lineTo(26,13);
+  c.quadraticCurveTo(40,12,40,-2); c.quadraticCurveTo(40,-12,32,-14); c.quadraticCurveTo(34,-4,28,-2); c.lineTo(-22,-6); c.closePath(); c.fill();
+  c.strokeStyle='#ffd76a'; c.lineWidth=1.6; c.stroke();
+  // franja dorada y volutas
+  c.strokeStyle='#ffd76a'; c.lineWidth=1.4;
+  c.beginPath(); c.moveTo(-20,6); c.quadraticCurveTo(4,8,30,6); c.stroke();
+  c.lineWidth=1.1; c.beginPath(); c.moveTo(-8,1); c.quadraticCurveTo(-2,-4,4,1); c.quadraticCurveTo(10,6,16,1); c.stroke();
+  c.fillStyle='#ffe9a0'; c.beginPath(); c.arc(4,1,1.6,0,6.283); c.fill();
+  // respaldo trasero curvado
+  c.strokeStyle='#ffd76a'; c.lineWidth=2.2; c.beginPath(); c.moveTo(32,-14); c.quadraticCurveTo(44,-20,46,-8); c.stroke();
+  // ---- Papá Noel ----
+  // cuerpo
+  var traje=c.createLinearGradient(-6,-10,14,-10); traje.addColorStop(0,'#e8192c'); traje.addColorStop(1,'#b30d20');
+  c.fillStyle=traje; c.beginPath(); c.moveTo(-7,-3); c.quadraticCurveTo(-9,-16,3,-18); c.quadraticCurveTo(17,-17,18,-3); c.closePath(); c.fill();
+  c.fillStyle='#1b1b1b'; c.fillRect(-6,-7,22,3); // cinturón
+  c.fillStyle='#ffd34d'; c.fillRect(2,-7.6,5,4.2);
+  // brazo con riendas
+  c.strokeStyle='#c8102e'; c.lineWidth=4; c.beginPath(); c.moveTo(-2,-13); c.quadraticCurveTo(-9,-11,-14,-6); c.stroke();
+  c.fillStyle='#2a2a2a'; c.beginPath(); c.arc(-14.5,-5.5,2.2,0,6.283); c.fill();
+  // cabeza
+  c.fillStyle='#f6cfaa'; c.beginPath(); c.arc(4,-24,6,0,6.283); c.fill();
+  // barba
+  c.fillStyle='#ffffff'; c.beginPath(); c.moveTo(-2,-24); c.quadraticCurveTo(-3,-13,5,-12); c.quadraticCurveTo(12,-13,11,-24); c.quadraticCurveTo(6,-20,-2,-24); c.closePath(); c.fill();
+  c.fillStyle='#f6cfaa'; c.beginPath(); c.arc(3.2,-25.2,1.6,0,6.283); c.fill(); // nariz
+  c.fillStyle='#2b1a10'; c.beginPath(); c.arc(1.2,-26.5,.8,0,6.283); c.fill(); c.beginPath(); c.arc(6.4,-26.5,.8,0,6.283); c.fill();
+  // gorro
+  c.fillStyle='#e8192c'; c.beginPath(); c.moveTo(-3,-27); c.quadraticCurveTo(2,-42,15,-33); c.quadraticCurveTo(12,-29,11,-27); c.closePath(); c.fill();
+  c.fillStyle='#ffffff'; c.beginPath(); c.arc(15.5,-33.5,2.8,0,6.283); c.fill();
+  c.fillRect(-3.6,-29.4,15,3.4);
+  c.restore();
+  // saco de regalos detrás de Papá Noel
+  c.fillStyle='#1f8a4c'; c.strokeStyle='#0f5a30'; c.lineWidth=1; c.beginPath(); c.moveTo(-32,-4); c.quadraticCurveTo(-34,-19,-25,-21); c.quadraticCurveTo(-16,-19,-17,-4); c.closePath(); c.fill(); c.stroke();
+  c.strokeStyle='#ffe27a'; c.lineWidth=1.4; c.beginPath(); c.moveTo(-31,-15); c.quadraticCurveTo(-25,-13,-19,-15); c.stroke();
+  regalo(c,-27,-24,7,COL[0],1); regalo(c,-21,-20,5.5,COL[3],1);
+  c.restore();
+}
+function estrellaFija(c,x,y,r,col){c.fillStyle=col; c.beginPath(); for(var i=0;i<8;i++){var a=i*Math.PI/4,rr=i%2?r*.35:r; c.lineTo(x+Math.cos(a)*rr,y+Math.sin(a)*rr);} c.closePath(); c.fill();}
+
+function ajustar(){
+  var r=st.cv.getBoundingClientRect(), d=Math.min(window.devicePixelRatio||1,2); st.W=r.width; st.H=r.height; st.cv.width=Math.round(r.width*d); st.cv.height=Math.round(r.height*d); st.c.setTransform(d,0,0,d,0,0);
+  st.estrellas=[]; var R=function(k){return (Math.sin(k*12.9898)*43758.5453)%1;}; for(var i=0;i<110;i++){st.estrellas.push({x:Math.abs(R(i+1))*st.W,y:Math.abs(R(i+200))*st.H,r:.6+Math.abs(R(i+400))*1.4,f:Math.abs(R(i+600))*6});}
+}
+function zoomObjetivo(){var W=st.W,H=st.H; if(st.vista==='todo'||st.fase==='fin')return Math.min(W/MAPA.w,H/MAPA.h)*(W<700?1:1); return W<700?W/430:Math.max(W/860,H/560);}
+function bucle(now){
+  if(!st)return; var dt=Math.min((now-st.last)/1000,.05); st.last=now; st.tt+=dt; if(DEMO)st.dreloj+=dt*1000*st.vel;
+  var c=st.c,W=st.W,H=st.H, ck=reloj(), s=situa(ck); st.fase=s.fase;
+  var movil=W<700;
+  // cámara
+  var zo=zoomObjetivo(), todo=(st.vista==='todo'||s.fase==='fin');
+  // El mapa se repite cada MAPA.w: se sigue siempre la copia del trineo más cercana a la cámara (así nunca se cruza el mundo entero ni se pierde el trineo)
+  var SXr=s.X, MW=MAPA.w;
+  if(st.cam) SXr=s.X+MW*Math.round((st.cam.x-s.X)/MW);
+  var cx=todo?1800:SXr, cy=todo?MAPA.h/2:s.Y;
+  if(!st.cam){st.cam={x:cx,y:cy,z:zo};} else {var k=1-Math.pow(0.0015,dt); st.cam.x+=(cx-st.cam.x)*k; st.cam.y+=(cy-st.cam.y)*k; st.cam.z+=(zo-st.cam.z)*k;}
+  var z=st.cam.z, camx=st.cam.x, camy=st.cam.y;
+  // red de seguridad: el trineo no puede salirse de la zona segura central (ni a velocidad x5, ni en los saltos largos del océano)
+  if(!todo){
+    var segX=Math.max(40,W*(movil?.22:.2))/z, segY=Math.max(40,H*.2)/z;
+    var ddx=SXr-camx; if(ddx>segX)camx=st.cam.x=SXr-segX; else if(ddx<-segX)camx=st.cam.x=SXr+segX;
+    var ddy=s.Y-camy; if(ddy>segY)camy=st.cam.y=s.Y-segY; else if(ddy<-segY)camy=st.cam.y=s.Y+segY;
+  }
+  var maxy=Math.max(0,MAPA.h-H/z)/2, arriba=todo?0:Math.min(140,H*.25/z); camy=MAPA.h/2+Math.max(-maxy-arriba,Math.min(maxy,camy-MAPA.h/2));
+  var VLO=camx-W/2/z, VHI=camx+W/2/z;
+  function rng(X,pad){return [Math.ceil((VLO-pad-X)/MW),Math.floor((VHI+pad-X)/MW)];}
+  var sx=function(X){return (X-camx)*z+W/2;}, sy=function(Y){return (Y-camy)*z+H/2;};
+  // mar y estrellas
+  var g=c.createLinearGradient(0,0,0,H); g.addColorStop(0,'#071436'); g.addColorStop(1,'#0e2a5c'); c.fillStyle=g; c.fillRect(0,0,W,H);
+  st.estrellas.forEach(function(e){c.globalAlpha=.35+.65*Math.abs(Math.sin(st.tt*1.3+e.f)); c.fillStyle='#fff'; c.beginPath(); c.arc(e.x,e.y,e.r,0,6.283); c.fill();}); c.globalAlpha=1;
+  // banda de medianoche (zona por la que pasa Papá Noel)
+  var bx=sx(SXr), bw=Math.max(40,300*z); var bg=c.createLinearGradient(bx-bw,0,bx+bw,0); bg.addColorStop(0,'rgba(255,210,120,0)'); bg.addColorStop(.5,'rgba(255,210,120,.13)'); bg.addColorStop(1,'rgba(255,210,120,0)'); c.fillStyle=bg; c.fillRect(bx-bw,0,bw*2,H);
+  // tierra
+  var actual=paradas[s.fase==='vuelo'&&s.f>.5?s.i+1:s.i], idAct=paises[actual.pais].id;
+  var m0=Math.floor(VLO/MW), m1=Math.floor(VHI/MW);
+  for(var m=m0;m<=m1;m++){
+    c.save(); c.translate(sx(m*MAPA.w),sy(0)); c.scale(z,z);
+    c.fillStyle='#2b5f52'; c.fill(st.tierra); c.lineWidth=.9/z*(movil?1.2:1); c.strokeStyle='rgba(205,240,225,.55)'; c.stroke(st.tierra);
+    if(idAct&&st.pp[idAct]){c.fillStyle='rgba(255,224,130,.38)'; c.fill(st.pp[idAct]); c.strokeStyle='rgba(255,236,170,.95)'; c.lineWidth=1.6/z; c.stroke(st.pp[idAct]);}
+    c.restore();
+  }
+  // estela
+  var fin_i=0; if(s.fase==='vuelo')fin_i=s.i*14+Math.floor(Math.min(.999,liso(s.f))*14)+1; else if(s.fase!=='pre')fin_i=estela.length;
+  if(fin_i>1){
+    for(m=Math.ceil((VLO-RMAX)/MW);m<=Math.floor((VHI-RMIN)/MW);m++){ c.save(); c.translate(sx(m*MAPA.w)-sx(0),0); c.beginPath(); for(var e=0;e<fin_i&&e<estela.length;e++){var q=estela[e]; if(e===0)c.moveTo(sx(q.X),sy(q.Y)); else c.lineTo(sx(q.X),sy(q.Y));}
+      if(s.fase==='vuelo')c.lineTo(sx(s.X),sy(s.Y)); c.lineWidth=movil?2:2.6; c.strokeStyle='rgba(255,226,122,.85)'; c.setLineDash([2,6]); c.stroke(); c.setLineDash([]); c.restore(); }
+  }
+  // regalos dejados
+  var tam=todo?(movil?2.6:4.2):(movil?6.5:8.5);   // un solo regalo pequeño por parada para no saturar con 463 paradas
+  poloMarca(c,sx,sy,rng,z,todo,movil,W);
+  for(var i=0;i<N;i++){ if(paradas[i].polo)continue; if(ck<tt[i]&&!(s.fase==='fin'))continue; if(ck<tt[i])continue;
+    if(st.vis[i]===undefined)st.vis[i]=(ck-tt[i]>(DEMO?9000:600000))?-99:st.tt;
+    var pop=st.vis[i]<0?1:liso((st.tt-st.vis[i])/.6), P0=paradas[i];
+    var rg=rng(P0.X,30/z); for(m=rg[0];m<=rg[1];m++){ var px=sx(P0.X+m*MAPA.w), py=sy(P0.Y); if(px<-30||px>W+30)continue;
+      if(todo){regalo(c,px,py-tam*.4,tam,COL[i%5],pop);} else {regalo(c,px,py-tam*.3,tam,COL[i%5],pop);}
+      if(pop<1&&!todo){c.globalAlpha=1-pop; estrellaFija(c,px,py-tam,tam*(.6+pop),'#fff6c8'); c.globalAlpha=1;}
+    }}
+  // próxima parada (anillo y nombre)
+  if(s.fase==='vuelo'||s.fase==='pre'){ var nx=paradas[s.fase==='pre'?1:s.i+1]; var rq=rng(nx.X,60/z); for(m=rq[0];m<=rq[1];m++){var qx=sx(nx.X+m*MAPA.w),qy=sy(nx.Y); if(qx<-60||qx>W+60)continue;
+      var ph=(st.tt*1.2)%1; c.strokeStyle='rgba(255,240,170,'+(.9-ph*.85)+')'; c.lineWidth=2; c.beginPath(); c.arc(qx,qy,6+ph*(todo?12:22),0,6.283); c.stroke();
+}}
+  // trineo
+  var dirx=-1; if(s.fase==='vuelo'){var q2=pos(s.i,liso(Math.min(1,s.f+.03))); dirx=(q2.X-s.X)>0.05?1:-1; st.dir=dirx;} else dirx=st.dir||-1;
+  var Ssz=todo?(movil?34:54):(movil?78:112);
+  var rs=rng(SXr,160/z); for(m=rs[0];m<=rs[1];m++){var tx=sx(SXr+m*MAPA.w); if(tx<-160||tx>W+160)continue; trineo(c,tx,sy(s.Y)-Ssz*.12,Ssz,-dirx,st.tt);
+    // polvo de estrellas y destellos detrás del trineo (detrás = lado contrario al avance)
+    var esc=todo?.55:1, atras=-dirx;
+    if(m===rs[0]){
+      st.chispasT=(st.chispasT||0)+dt;
+      if(st.chispasT>.04){st.chispasT=0;
+        var bx=SXr+m*MAPA.w+atras*(Ssz*.3)/z;
+        st.chispas.push({X:bx+(Math.random()-.5)*14*esc/z,Y:s.Y+(Math.random()-.45)*16*esc/z,vida:1.4+Math.random()*1.4,l:1,r:(3+Math.random()*5)*esc,giro:Math.random()*6.28,tw:Math.random()*6.28,vx:atras*(4+Math.random()*8)/z,vy:(Math.random()-.5)*4/z});
+        if(Math.random()<.8)st.polvo.push({X:bx+atras*Math.random()*30/z+(Math.random()-.5)*6/z,Y:s.Y+(Math.random()-.5)*10/z,vida:2.2+Math.random()*1.6,l:1,r:(.7+Math.random()*1.6)*esc,m:m});
+      }
+    }
+  }
+  // estela dorada que sigue el recorrido detrás del trineo y se desvanece
+  if(s.fase!=='fin'&&!todo){ var idxE=fin_i, pasos=movil?34:46;
+    var re=rng(SXr,Ssz*3/z); for(m=re[0];m<=re[1];m++){ var ox=sx(m*MAPA.w)-sx(0); c.save(); c.translate(ox,0); c.lineCap='round';
+      var prev=[sx(SXr),sy(s.Y)];
+      for(var k=1;k<=pasos;k++){ var kk=idxE-1-k*0.9; if(kk<0)break; var k0=Math.floor(kk), fr=kk-k0, qa=estela[k0], qb=estela[Math.min(k0+1,estela.length-1)];
+        var cur=[sx(qa.X+(qb.X-qa.X)*fr), sy(qa.Y+(qb.Y-qa.Y)*fr)], al=(1-k/pasos);
+        c.strokeStyle='rgba(255,214,110,'+(al*al*.32).toFixed(3)+')'; c.lineWidth=Ssz*(.05+.22*al); c.beginPath(); c.moveTo(prev[0],prev[1]); c.lineTo(cur[0],cur[1]); c.stroke();
+        c.strokeStyle='rgba(255,244,200,'+(al*al*.55).toFixed(3)+')'; c.lineWidth=Ssz*.035*al+.4; c.beginPath(); c.moveTo(prev[0],prev[1]); c.lineTo(cur[0],cur[1]); c.stroke();
+        prev=cur; }
+      c.restore(); } }
+  // estela de polvo estelar (puntos suaves que se apagan despacio)
+  for(var j=st.polvo.length-1;j>=0;j--){var pd=st.polvo[j]; pd.l-=dt/pd.vida; if(pd.l<=0){st.polvo.splice(j,1);continue;}
+    var al=Math.sin(Math.min(1,pd.l)*Math.PI*.5)*.55; luz(c,sx(pd.X),sy(pd.Y),pd.r*3,'rgba(255,226,140,'+(al*.9).toFixed(3)+')'); c.globalAlpha=al; c.fillStyle='#fff4cc'; c.beginPath(); c.arc(sx(pd.X),sy(pd.Y),pd.r*(.6+.4*pd.l),0,6.283); c.fill();}
+  c.globalAlpha=1;
+  // destellos: estrellas de varios tamaños que titilan y se desvanecen suavemente, con halo dorado
+  for(j=st.chispas.length-1;j>=0;j--){var sp=st.chispas[j]; sp.l-=dt/sp.vida; if(sp.l<=0){st.chispas.splice(j,1);continue;}
+    sp.X+=sp.vx*dt; sp.Y+=sp.vy*dt;
+    var fade=Math.pow(sp.l,1.4), tw=.65+.35*Math.sin(st.tt*7+sp.tw), px2=sx(sp.X), py2=sy(sp.Y)+(1-sp.l)*6;
+    if(px2<-40||px2>W+40)continue;
+    c.globalAlpha=fade*.8*tw; luz(c,px2,py2,sp.r*4,'rgba(255,214,110,.9)');
+    c.globalAlpha=fade*tw; c.save(); c.translate(px2,py2); c.rotate(sp.giro+(1-sp.l)*.8); estrellaFija(c,0,0,sp.r*(.5+.5*sp.l+.2),'#fff3c0'); c.restore();}
+  c.globalAlpha=1;
+  if(st.chispas.length>90)st.chispas.splice(0,st.chispas.length-90);
+  if(st.polvo.length>140)st.polvo.splice(0,st.polvo.length-140);
+  // nombre de la próxima parada, encima del trineo y los renos para que no quede tapado
+  if((s.fase==='vuelo'||s.fase==='pre')&&!todo){ var nxl=paradas[s.fase==='pre'?1:s.i+1];
+    var rl=rng(nxl.X,60/z); for(m=rl[0];m<=rl[1];m++){var lx=sx(nxl.X+m*MAPA.w),ly=sy(nxl.Y); if(lx<-60||lx>W+60)continue;
+      var ty=ly-(movil?30:44), tw2=0; c.font='800 '+(movil?12:14)+'px Nunito,sans-serif'; tw2=c.measureText(nxl.ciudad).width;
+      // si el trineo está cerca, subir el rótulo por encima del equipo
+      var slx=sx(SXr), sly=sy(s.Y); if(Math.abs(lx-slx)<Ssz*1.5+tw2/2&&Math.abs(ty-sly)<Ssz*.7) ty=sly-Ssz*.64-(movil?6:8);
+      c.textAlign='center'; c.lineWidth=4; c.strokeStyle='rgba(5,10,40,.9)'; c.fillStyle='#fff3c4'; c.strokeText(nxl.ciudad,lx,ty); c.fillText(nxl.ciudad,lx,ty);}}
+  st.trin={x:sx(SXr),y:sy(s.Y),W:W,H:H,i:s.i,fase:s.fase};   // para comprobar en las pruebas que el trineo siempre está a la vista
+  panel(ck,s);
+  st.raf=requestAnimationFrame(bucle);
+}
+
+/* ---------- marca del Polo Norte (poste de caramelo con su bola dorada) ---------- */
+function poloMarca(c,sx,sy,rng,z,todo,movil,W){
+  var P0=paradas[0], h=todo?(movil?16:24):(movil?34:46), w=h*.16, rr=rng(P0.X,80/z);
+  for(var m=rr[0];m<=rr[1];m++){ var x=sx(P0.X+m*MAPA.w), y=sy(P0.Y); if(x<-80||x>W+80)continue;
+    c.save(); luz(c,x,y-h*.5,h*1.1,'rgba(255,230,160,.28)');
+    c.fillStyle='rgba(235,245,255,.85)'; c.beginPath(); c.ellipse(x,y,h*.55,h*.14,0,0,6.283); c.fill();
+    c.save(); c.beginPath(); c.rect(x-w/2,y-h,w,h); c.clip(); c.fillStyle='#fff'; c.fillRect(x-w/2,y-h,w,h); c.fillStyle='#d62a35';
+    for(var k=-2;k<10;k++){ c.beginPath(); var yy=y-h+k*w*1.4; c.moveTo(x-w/2,yy); c.lineTo(x+w/2,yy-w*.8); c.lineTo(x+w/2,yy-w*.8+w*.7); c.lineTo(x-w/2,yy+w*.7); c.closePath(); c.fill(); }
+    c.restore(); c.fillStyle='#f4c64a'; c.beginPath(); c.arc(x,y-h-w*.55,w*.85,0,6.283); c.fill();
+    c.font='800 '+(todo?(movil?10:12):(movil?12:14))+'px Nunito,sans-serif'; c.textAlign='center'; c.lineWidth=4; c.strokeStyle='rgba(5,10,40,.9)'; c.fillStyle='#fff3c4';
+    c.strokeText('Polo Norte',x,y+(todo?14:22)); c.fillText('Polo Norte',x,y+(todo?14:22)); c.restore(); }
+}
+/* ---------- panel ---------- */
+function panel(ck,s){
+  var tot=0,pais=0,np=paradas[Math.min(N-1,s.i)].pais;
+  var actual=paradas[s.fase==='vuelo'&&s.f>.5?s.i+1:s.i]; if(actual.polo)actual=paradas[1]; np=actual.pais;
+  if(s.fase==='fin'||s.fase==='ultima'){ tot=mundoTotal; }
+  else if(s.fase==='vuelo'){ for(var i=Math.max(0,s.i-1);i<=Math.min(N-1,s.i+2);i++)tot+=repartidos(ck,i); tot+=st.base[Math.max(0,s.i-1)]; }
+  if(s.fase==='fin'||s.fase==='ultima'){ pais=paises[np].total; }
+  else if(s.fase==='vuelo'){ var rp=0; for(i=0;i<N;i++){ if(paradas[i].pais!==np)continue; if(tt[i]-ventana(i)>ck)continue; rp+=repartidos(ck,i);} pais=rp; }
+  var ult=s.fase==='vuelo'?paradas[s.i]:(s.fase==='pre'?null:paradas[N-1]), prox=s.fase==='vuelo'?paradas[s.i+1]:(s.fase==='pre'?paradas[1]:null);
+  var e=st.e;
+  e.mundo.textContent=fmt(tot); e.paisN.textContent='Regalos en '+(s.fase==='pre'?paradas[1].pais:np); e.pais.textContent=fmt(pais);
+  e.ult.textContent=ult?(ult.polo?'Polo Norte':ult.ciudad+', '+ult.pais):'—'; e.prox.textContent=prox?prox.ciudad+', '+prox.pais:'—';
+  e.ultL.textContent=s.fase==='fin'||s.fase==='ultima'?'Última parada':'Última parada'; e.proxL.textContent='Próxima parada';
+  var txt;
+  if(s.fase==='pre'){ var falta=DEMO?Math.ceil((tt[0]-ck)/1000)+' s':cuenta(tt[0]-ck); txt='Papá Noel se está preparando. '+(DEMO?'Despega en '+falta+'.':'Sale en '+falta+'.'); }
+  else if(s.fase==='fin'||s.fase==='ultima'){ txt='¡Misión cumplida! Papá Noel ha entregado '+fmt(mundoTotal)+' regalos por todo el mundo. ¡Gracias por acompañarlo y feliz Navidad!'; }
+  else if(s.i===0)txt='¡Papá Noel ha despegado del Polo Norte! Vuela hacia '+paradas[1].ciudad+', donde ya es de noche'+(DEMO?' · demostración acelerada':'.');
+  else txt='Papá Noel está sobrevolando '+np+(DEMO?' · demostración acelerada':'');
+  if(txt!==st.txt){e.estado.textContent=txt; st.txt=txt;}
+  var bt=(st.vista==='todo'||s.fase==='fin')?'Seguir al trineo':'Ver todo el mapa'; if(bt!==st.bt){e.zoom.textContent=bt; st.bt=bt;}
+  st.ctx.a('🎁 '+fmtM(tot)); st.ctx.b('');
+}
+
+/* ---------- cuenta atrás, vídeo de salida y mapa ---------- */
+var ctl=null;
+function limpiaCtl(){S.Sonido.duck(false); if(!ctl)return; if(ctl.iv)clearInterval(ctl.iv); if(ctl.to)clearTimeout(ctl.to); if(ctl.video){try{ctl.video.pause();}catch(e){}} }
+function caja(n,et){return '<div class="torre-t"><b>'+n+'</b><span>'+et+'</span></div>';}
+function pad(n){return n<10?'0'+n:''+n;}
+function relojCuenta(ms){
+  var t=Math.max(0,Math.floor(ms/1000)), d=Math.floor(t/86400), h=Math.floor(t%86400/3600), m=Math.floor(t%3600/60), sg=t%60;
+  return (d?caja(d,d===1?'día':'días'):'')+caja(pad(h),h===1?'hora':'horas')+caja(pad(m),m===1?'minuto':'minutos')+caja(pad(sg),sg===1?'segundo':'segundos');
+}
+function mostrarCuenta(ctx){
+  var d=document.createElement('div'); d.className='torre-cerrada'; d.setAttribute('data-fase','cuenta');
+  d.innerHTML='<div class="torre-cerrada-tarjeta"><img src="assets/torre.webp" alt="" draggable="false"><h3>No te pierdas la salida de Papá Noel desde el Polo Norte</h3><p class="torre-cuando">El 24 de diciembre a las 11:00h</p><div class="torre-cuenta" role="timer" aria-live="off"></div><p class="torre-suave">Desde esta torre podrás seguir su viaje por todo el mundo, ver dónde deja los regalos y cuántos lleva entregados.</p></div>';
+  if(PREVIEW){var pr=document.createElement('div'); pr.className='torre-prueba'; pr.innerHTML='<button type="button" class="boton verde torre-prueba-btn">🎬 Ver la salida de Papá Noel (prueba)</button><p>Solo en la versión de prueba. Primero se ve el vídeo y después el mapa con el recorrido acelerado.</p>'; d.querySelector('.torre-cerrada-tarjeta').appendChild(pr);
+    pr.querySelector('button').addEventListener('click',function(){ if(!ctl)return; activaDemo(); if(ctl.iv)clearInterval(ctl.iv); d.remove(); mostrarSalida(ctx); });}
+  ctx.cuerpo.appendChild(d); ctx.a('🎅 24 dic · 11:00h'); ctx.b('');
+  var cu=d.querySelector('.torre-cuenta'), meta=DEMO?performance.now()+DEMO_CUENTA:SALIDA;
+  function tic(){var f=DEMO?meta-performance.now():meta-Date.now(); if(f<=0){clearInterval(ctl.iv); d.remove(); mostrarSalida(ctx); return;} var h=relojCuenta(f); if(h!==ctl.ult){cu.innerHTML=h; ctl.ult=h;}}
+  ctl.ult=''; tic(); if(ctl)ctl.iv=setInterval(tic,250);
+}
+function mostrarSalida(ctx){
+  if(!ctl)return;
+  var d=document.createElement('div'); d.className='torre-salida'; d.setAttribute('data-fase','salida');
+  d.innerHTML='<div class="torre-salida-pantalla"></div><div class="torre-salida-barra"><button type="button" class="boton suave t-sonido">Activar el sonido</button><button type="button" class="boton verde t-saltar">Saltar</button></div>';
+  ctx.cuerpo.appendChild(d); ctx.a('🎅 ¡Salida!'); ctx.b('');
+  var pant=d.querySelector('.torre-salida-pantalla'), bs=d.querySelector('.t-sonido'), bk=d.querySelector('.t-saltar'), ido=false;
+  function irMapa(){if(ido||!ctl)return; ido=true; S.Sonido.duck(false); mostrarMapa(ctx);
+    // fundido suave del vídeo (termina en un cielo estrellado) al mapa
+    d.classList.add('se-va'); d.style.pointerEvents='none'; d.querySelector('.torre-salida-barra').style.visibility='hidden';
+    setTimeout(function(){ if(ctl&&ctl.video){try{ctl.video.pause();}catch(e){}} d.remove(); },1700);}
+  bk.addEventListener('click',irMapa);
+  if(TIENE_VIDEO){
+    var v=document.createElement('video'); v.src='assets/salida-papa-noel.mp4'; v.poster='assets/salida-papa-noel-poster.jpg'; v.muted=true; v.playsInline=true; v.autoplay=true; v.preload='auto'; v.setAttribute('playsinline',''); v.setAttribute('aria-label','Salida de Papá Noel desde el Polo Norte');
+    pant.appendChild(v); ctl.video=v; v.addEventListener('ended',irMapa); v.addEventListener('error',irMapa);
+    var carga=document.createElement('div'); carga.className='torre-cargando'; carga.setAttribute('role','status'); carga.innerHTML='<span class="torre-rueda" aria-hidden="true"></span><span>Cargando el vídeo…</span>'; pant.appendChild(carga);
+    function listo(){ if(carga.parentNode)carga.parentNode.removeChild(carga); if(play.parentNode)play.parentNode.removeChild(play); }
+    var play=document.createElement('button'); play.type='button'; play.className='boton verde torre-play'; play.textContent='▶ Ver el vídeo'; play.addEventListener('click',function(){var q=v.play(); if(q&&q.catch)q.catch(function(){}); play.remove();});
+    v.addEventListener('playing',listo); v.addEventListener('waiting',function(){if(!carga.parentNode&&!v.ended)pant.appendChild(carga);});
+    bs.addEventListener('click',function(){v.muted=!v.muted; bs.textContent=v.muted?'Activar el sonido':'Quitar el sonido'; S.Sonido.duck(!v.muted); try{v.play();}catch(e){}});
+    var p=v.play(); if(p&&p.catch)p.catch(function(){ if(carga.parentNode)carga.parentNode.removeChild(carga); pant.appendChild(play); });
+    ctl.to=setTimeout(function(){ if(v.paused&&v.currentTime<.1&&!play.parentNode){ if(carga.parentNode)carga.parentNode.removeChild(carga); pant.appendChild(play);} },7000);
+  } else {
+    bs.style.display='none';
+    pant.innerHTML='<div class="torre-salida-hueco"><img src="assets/torre.webp" alt="" draggable="false"><h3>¡Papá Noel despega desde el Polo Norte!</h3><p class="torre-suave">Los renos ya están listos y el trineo, cargado de regalos. En unos segundos podrás seguir su viaje por el mapa.</p></div>';
+    ctl.to=setTimeout(irMapa,DEMO?5000:8000);
+  }
+}
+function mostrarMapa(ctx){
+  if(!ctl)return; ctl.fase='mapa'; ctx.b('');
+  var raiz=document.createElement('div'); raiz.className='torre'; raiz.setAttribute('data-fase','mapa');
+  raiz.innerHTML='<div class="torre-mapa"><canvas class="torre-canvas"></canvas><button type="button" class="boton suave torre-zoom"></button></div>'+
+   '<div class="torre-panel"><p class="torre-estado"></p><div class="torre-celdas">'+
+   '<div class="torre-celda torre-celda-mundo"><span class="torre-et">Regalos entregados</span><b class="torre-v t-mundo"></b></div>'+
+   '<div class="torre-celda"><span class="torre-et t-paisn"></span><b class="torre-v t-pais"></b></div>'+
+   '<div class="torre-celda"><span class="torre-et t-ultl"></span><b class="torre-v torre-ciudad t-ult"></b></div>'+
+   '<div class="torre-celda"><span class="torre-et t-proxl"></span><b class="torre-v torre-ciudad t-prox"></b></div></div></div>';
+  ctx.cuerpo.appendChild(raiz);
+  var cv=raiz.querySelector('.torre-canvas');
+  st={ctx:ctx,raiz:raiz,cv:cv,c:cv.getContext('2d'),W:0,H:0,tt:0,t0:performance.now(),last:performance.now(),cam:null,vista:'seguir',vis:{},chispas:[],polvo:[],dir:-1,dreloj:0,vel:1,txt:'',bt:'',fase:'pre',
+      e:{estado:raiz.querySelector('.torre-estado'),mundo:raiz.querySelector('.t-mundo'),paisN:raiz.querySelector('.t-paisn'),pais:raiz.querySelector('.t-pais'),ult:raiz.querySelector('.t-ult'),prox:raiz.querySelector('.t-prox'),ultL:raiz.querySelector('.t-ultl'),proxL:raiz.querySelector('.t-proxl'),zoom:raiz.querySelector('.torre-zoom')}};
+  st.tierra=new Path2D(); st.pp={}; Object.keys(MAPA.paises).forEach(function(k){var p=new Path2D(MAPA.paises[k]); st.pp[k]=p; st.tierra.addPath(p);});
+  st.base=[0]; for(var i=1;i<N;i++)st.base.push(st.base[i-1]+paradas[i-1].g);
+  st.e.zoom.addEventListener('click',function(){st.vista=st.vista==='todo'?'seguir':'todo';});
+  if(DEMO){ var bv=document.createElement('button'); bv.type='button'; bv.className='boton suave torre-vel'; bv.textContent='Velocidad x1'; bv.setAttribute('aria-label','Cambiar la velocidad de la demostración');
+    raiz.querySelector('.torre-mapa').appendChild(bv);
+    bv.addEventListener('click',function(){st.vel=st.vel===1?5:1; bv.textContent='Velocidad x'+st.vel;}); }
+  st.ajusta=ajustar; window.addEventListener('resize',ajustar); ajustar();
+  st.raf=requestAnimationFrame(bucle);
+}
+function iniciar(ctx){
+  ctl={fase:'cuenta'};
+  var c=Date.now();
+  if(VER==='salida'){activaDemo(); mostrarSalida(ctx); return;}
+  if(DEMO||FORZAR==='pre'||(!FORZAR&&c<SALIDA)){mostrarCuenta(ctx);}
+  else if(!FORZAR&&c<SALIDA+VIDEO_MAX_MIN*60000){mostrarSalida(ctx);}
+  else mostrarMapa(ctx);
+}
+function parar(){limpiaCtl(); ctl=null; if(!st)return; if(st.raf)cancelAnimationFrame(st.raf); if(st.ajusta)window.removeEventListener('resize',st.ajusta); st=null;}
+S.Juegos.torre={titulo:'Torre de control del Polo Norte',fondo:'assets/fondo-escritorio.webp',iniciar:iniciar,parar:parar};
+})();

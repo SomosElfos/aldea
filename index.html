@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0a1230">
+<meta name="robots" content="noindex, nofollow, noarchive">
+<title>Somos Elfos · Tienda cerrada hasta enero</title>
+<meta name="description" content="Los elfos de Somos Elfos están pasando la Navidad con su familia. La tienda está cerrada y volveremos en enero cargados de magia.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 64 64%27%3E%3Ctext y=%2752%27 font-size=%2752%27%3E%F0%9F%8E%84%3C/text%3E%3C/svg%3E">
+<link rel="stylesheet" href="assets/estilo.css?v=r34">
+</head>
+<body>
+  <h1 class="sr">¡Los elfos se han ido a casa por Navidad!</h1>
+  <p class="sr">La tienda de Somos Elfos está cerrada por Navidad y volveremos en enero cargados de magia. Somos Elfos os desea Feliz Navidad y Próspero Año Nuevo.</p>
+
+  <div id="logo-fijo"><img src="assets/logo.webp" alt="Somos Elfos" width="240" height="257"></div>
+
+  <div id="escena">
+    <img id="fondo" src="assets/fondo-escritorio.webp" alt="" decoding="async">
+    <img id="fondo-m" src="assets/fondo-movil.webp" alt="" decoding="async">
+    <video id="intro" muted playsinline preload="auto" aria-hidden="true"></video>
+    <div id="intro-texto" aria-hidden="true"><i class="it-sup"></i><i class="it-inf"></i><div class="it-caja"><img class="it-txt" alt="" decoding="async"><img class="it-logo" alt="" decoding="async"></div></div>
+  </div>
+
+  <main id="menu" aria-labelledby="titulo-aldea">
+    <div class="aldea-fondo" aria-hidden="true"></div>
+    <div class="aldea-pan" id="aldea-pan"><div class="aldea-mapa" id="mapa">
+      <img class="aldea-img" id="aldea-img" src="assets/aldea-escritorio.webp" alt="Plaza nevada de la aldea del Polo Norte con cinco casitas" draggable="false">
+      <div class="aldea-fondo-torre" id="aldea-fondo-torre" aria-hidden="true"></div>
+      <div class="aldea-camino" id="aldea-camino" aria-hidden="true"></div>
+      <img class="aldea-frente" id="aldea-frente" src="assets/aldea-frente-escritorio.webp" alt="" draggable="false">
+      <div class="aldea-vida" id="aldea-vida" aria-hidden="true"></div>
+      <nav class="aldea-sitios" id="aldea-sitios" aria-label="Lugares de la aldea"></nav>
+    </div></div>
+    <header class="aldea-cabecera">
+      <div class="aldea-textos">
+        <h1 id="titulo-aldea">¡Los elfos se han ido a casa por Navidad!</h1>
+        <p class="deseo">Somos Elfos os desea Feliz Navidad y Próspero Año Nuevo</p>
+      </div>
+    </header>
+    <div class="marco" id="marco" aria-hidden="true"></div>
+    <p class="pista-aldea" id="pista-aldea"><span aria-hidden="true">✨</span> Toca una casita para jugar con los elfos</p>
+  </main>
+  <canvas id="nieve" aria-hidden="true"></canvas>
+  <details class="creditos-musica"><summary>♪ Música de Kevin MacLeod (incompetech.com) · CC BY 4.0</summary><p>Jingle Bells · Up on a Housetop · Frost Waltz · Holiday Weasel · Sneaky Snitch · Silent Night · Angels We Have Heard · Deck the Halls B · Dance of the Sugar Plum Fairy · Jingle Bells Calm · Midnight Tale · Carefree · Merry Go · Monkeys Spinning Monkeys. Kevin MacLeod (incompetech.com), con licencia Creative Commons Attribution 4.0 (<a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">creativecommons.org/licenses/by/4.0</a>). Introducción «Winter Fairy» de PineAppleMusic (Pixabay).</p></details>
+
+  <footer class="pie-legal" id="pie-legal" aria-label="Enlaces de la tienda y contacto"><span class="pie-g"><a href="https://somoselfos.com/mi-cuenta" target="_top">Mi cuenta</a><span class="pie-sep" aria-hidden="true"> · </span><a href="https://somoselfos.com/content/8-env%C3%ADos-y-devoluciones" target="_top">Desistimiento y devoluciones</a></span><span class="pie-sep pie-sep-g" aria-hidden="true"> · </span><span class="pie-l"><a href="https://somoselfos.com/module/ewithdrawalcompliance/withdrawal" target="_top">Formulario de desistimiento</a><span class="pie-sep" aria-hidden="true"> · </span><a href="https://somoselfos.com/contactenos" target="_top">Contacto</a></span><span class="pie-sep pie-sep-g" aria-hidden="true"> · </span><span class="pie-c"><a href="mailto:info@somoselfos.com" target="_top">info@somoselfos.com</a><span class="pie-sep" aria-hidden="true"> · </span><a href="https://wa.me/34605409841" target="_blank" rel="noopener">WhatsApp 605 409 841</a></span></footer>
+
+  <section id="juego" aria-label="Juego">
+    <div id="juego-fondo"></div><div id="juego-velo"></div>
+    <header id="juego-barra">
+      <h2 id="juego-titulo"></h2>
+      <div id="juego-hud"><span class="pildora" id="hud-a"></span><span class="pildora" id="hud-b"></span></div>
+      <div class="fila-aviso"><p class="aviso-cierre">Tienda cerrada · Volvemos en enero</p></div>
+    </header>
+    <div id="juego-cuerpo"></div>
+  </section>
+
+  <div id="acciones">
+    <button id="saltar" class="accion" type="button" aria-label="Saltar la animación" title="Saltar la animación"><span class="ac-ico" aria-hidden="true">⏭</span><span class="ac-txt">Saltar la animación</span></button>
+    <button id="ver-otra-vez" class="accion" type="button" aria-label="Ver otra vez el tren" title="Ver otra vez el tren"><span class="ac-ico" aria-hidden="true">🚂</span><span class="ac-txt">Ver otra vez el tren</span></button>
+    <button id="bosque-volver" class="accion" type="button" aria-label="Volver a la aldea" title="Volver a la aldea"><span class="ac-ico" aria-hidden="true">←</span><span class="ac-txt">Volver a la aldea</span></button>
+    <button id="juego-volver" class="accion" type="button"><span class="ac-ico" aria-hidden="true">←</span><span class="ac-txt">Volver a la aldea</span></button>
+  </div>
+  <button id="musica-btn" type="button" aria-label="Activar la música" aria-pressed="false" title="Música">🔇</button>
+  <noscript><style>#menu{opacity:1!important;visibility:visible!important}.aldea-sitios,.invita{display:none}#logo-fijo{opacity:1}</style></noscript>
+
+<script>window.SOMOS_FIN_INTRO=15.0;</script>
+<script src="assets/app.js?v=r34"></script>
+<script src="assets/saludo.js?v=r34"></script>
+<script src="assets/aldea.js?v=r34"></script>
+<script src="assets/juego-regalos.js"></script>
+<script src="assets/juego-galletas.js"></script>
+<script src="assets/juego-nieve.js"></script>
+<script src="assets/juego-cartas.js"></script>
+<script src="assets/juego-espiritu.js"></script>
+<script src="assets/zona-bosque.js"></script>
+<script src="assets/mapa-datos.js"></script>
+<script src="assets/torre-ruta.js"></script>
+<script src="assets/juego-torre.js"></script>
+</body>
+</html>
