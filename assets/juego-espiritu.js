@@ -67,6 +67,7 @@ function responde(b,v){
   st.timer=setTimeout(function(){ if(!st)return; if(st.i<PREGUNTAS.length)pregunta(); else resultado(); },1100);
 }
 function resultado(){
+  try{if(S.contar)S.contar('fin-espiritu','Fin: Medidor de espíritu navideño');}catch(e){}   /* r37: contador */
   var N=nivelDe(st.puntos), p=st.panel; p.innerHTML='';
   st.ctx.a(''); st.ctx.b('');
   nivel(N.nivelFinal); chispas(); Sonido.final();

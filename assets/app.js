@@ -121,10 +121,22 @@ var Nieve={cv:null,cx:null,p:[],raf:0,w:0,h:0,
 };
 
 /* ---------- Juegos ---------- */
+/* r37: contador invisible GoatCounter. Si el script está bloqueado o no ha cargado, no hace nada y nunca da error. */
+function contar(ruta,titulo){
+  try{
+    var cola=(window.__somosContarCola=window.__somosContarCola||[]);
+    var g=window.goatcounter;
+    if(!g||typeof g.count!=='function'){ if(cola.length<20)cola.push([ruta,titulo]); return; }
+    while(cola.length){var c=cola.shift(); try{g.count({path:c[0],title:c[1],event:true});}catch(e){}}
+    g.count({path:ruta,title:titulo,event:true});
+  }catch(e){}
+}
+function nombreJuego(n){return (Juegos[n]&&Juegos[n].titulo)||n;}
 var Juegos={};  // se rellenan en juego-*.js
 var actual=null, cuerpo, barraTitulo, hudA, hudB, panelJuego;
 function fin(o){
   Sonido.final();
+  contar('fin-'+actual,'Fin: '+nombreJuego(actual));
   var d=document.createElement('div'); d.className='fin'; d.setAttribute('role','dialog'); d.setAttribute('aria-live','polite');
   d.innerHTML='<div class="tarjeta"><div class="estrella" aria-hidden="true">⭐</div><h2></h2><div class="puntos"></div><p></p><div class="botones"><button class="boton verde" data-a="otra">Jugar otra vez</button><button class="boton suave" data-a="volver">Volver a la aldea</button></div></div>';
   if(Juegos[actual]&&Juegos[actual].zona==='bosque')$('[data-a="volver"]',d).textContent='Volver al bosque';
@@ -142,6 +154,7 @@ function jugar(nombre){
   $('#juego-volver .ac-txt').textContent=j.zona==='bosque'?'Volver al bosque':'Volver a la aldea';
   $('#juego-fondo').style.backgroundImage='url('+(j.fondo||(movilMQ.matches?'assets/fondo-movil.webp':'assets/fondo-escritorio.webp'))+')';
   j.iniciar({cuerpo:cuerpo,a:function(t){hudA.textContent=t;},b:function(t){hudB.textContent=t;},fin:fin});
+  contar('juego-'+nombre,'Juego: '+nombreJuego(nombre));
 }
 function salir(){
   if(actual&&Juegos[actual]&&Juegos[actual].parar)Juegos[actual].parar();
@@ -226,6 +239,6 @@ function arranque(){
   document.addEventListener('keydown',function(e){if(e.key==='Escape'){if(actual)salir(); else if(document.body.classList.contains('en-bosque')&&window.Somos.salirBosque)window.Somos.salirBosque();}});
   if(new URLSearchParams(location.search).get('ver')==='salida'){mostrarMenu(); setTimeout(function(){jugar('torre');},400);} else iniciarIntro();
 }
-window.Somos={Sonido:Sonido,Juegos:Juegos,$:$,jugar:function(n){jugar(n);},salir:function(){salir();},mostrarMenu:function(){mostrarMenu();},movil:function(){return movilMQ.matches;}};
+window.Somos={Sonido:Sonido,Juegos:Juegos,$:$,jugar:function(n){jugar(n);},salir:function(){salir();},contar:function(r,t){contar(r,t);},mostrarMenu:function(){mostrarMenu();},movil:function(){return movilMQ.matches;}};
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',arranque);else arranque();
 })();
