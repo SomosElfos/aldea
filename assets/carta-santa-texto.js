@@ -25,13 +25,13 @@ function hay(n,lista){var w=palabras(n);for(var i=0;i<w.length;i++){if(lista.ind
 
 /* ---------- Nombre y edad ---------- */
 function limpiaNombre(s){
-  s=(s||'').replace(/[^A-Za-zÁÉÍÓÚÜÑáéíóúüñÀÈÌÒÙàèìòùÇç' \-]/g,' ').replace(/\s+/g,' ').trim();
+  s=String(s||'').normalize('NFC').replace(/[\u2018\u2019\u02BC\uFF07]/g,"'").replace(/[^\p{L}\p{M}' \-]/gu,' ').replace(/\s+/g,' ').trim(); /* r39: cualquier letra latina con tildes o signos, apóstrofos y guiones */
   if(!s)return '';
   var w=s.split(' ').slice(0,3).filter(function(x){return x.length<=16;});
   s=w.join(' '); if(!s||s.length<2||s.length>32)return '';
   if(tieneFea(plano(s)))return '';
   if(/^(papa noel|santa|santa claus|nadie|anonimo|yo)$/.test(plano(s)))return '';
-  return s.split(' ').map(function(p){return p.split('-').map(function(q){return q.charAt(0).toUpperCase()+q.slice(1).toLowerCase();}).join('-');}).join(' ');
+  return s.split(' ').map(function(p){return p.split(/([-'])/).map(function(q){return q.charAt(0).toUpperCase()+q.slice(1).toLowerCase();}).join('');}).join(' '); /* r39: mayúscula también tras el apóstrofo (O'Neill) */
 }
 function limpiaEdad(s){var m=String(s==null?'':s).match(/\d{1,3}/); if(!m)return null; var e=parseInt(m[0],10); if(e<1||e>110)return null; return e;}
 
@@ -231,9 +231,55 @@ var PAISES={
  UY:{n:'Uruguay',de:'Uruguay',emerg:{a:'al 911'},inf:{a:'a la Línea Azul del INAU, 0800 5050'}}, /* 911: gub.uy (Ministerio del Interior); Línea Azul: CHI y UNICEF LAC */
  PR:{n:'Puerto Rico',de:'Puerto Rico',emerg:{a:'al 911'},inf:{a:'a la Línea de Maltrato a Menores, 1-800-981-8333',h24:true,donde:'donde atienden los casos de maltrato a niños, niñas y adolescentes'},Lx:'También puedes llamar gratis al 988, a cualquier hora, o a la Línea PAS, 1-800-981-0023, donde hay personas muy buenas que escuchan, y si alguna vez estás en peligro, al 911.'}, /* 911: dsp.pr.gov; Departamento de la Familia (adfan.pr.gov); 988 y Línea PAS: ASSMCA (lineapas.assmca.pr.gov) */
  US:{n:'Estados Unidos',de:'Estados Unidos',emerg:{a:'al 911'},inf:{a:'a la línea contra el maltrato infantil de Childhelp, 1-800-422-4453'},Lx:'También puedes llamar o escribir al 988, a cualquier hora, donde hay personas muy buenas que escuchan, y si alguna vez estás en peligro, al 911.'}, /* 911; Childhelp 1-800-422-4453: CHI; 988 Suicide & Crisis Lifeline (llamada o mensaje, 24 h): 988lifeline.org */
+ /* ---------- v10: países de Europa (además de España, que va la primera) ----------
+    Emergencias: 112 es el número europeo de emergencias (Comisión Europea, digital-strategy.ec.europa.eu/en/policies/112), que funciona en toda la UE y también en países de fuera como Suiza, Liechtenstein, Noruega, Islandia, Andorra y Mónaco.
+    Líneas de infancia: lista de miembros de Child Helpline International (CHI), childhelplineinternational.org/helplines, salvo que se indique otra fuente oficial. */
+ AL:{n:'Albania',de:'Albania',emerg:{a:'al 112'},inf:{a:'a la línea ALO 116 111'}}, /* CHI: ALO 116 Albania, 116111. 112 europeo */
+ DE:{n:'Alemania',de:'Alemania',emerg:{a:'al 112'},inf:{a:'a la Nummer gegen Kummer, 116 111'}}, /* CHI: Kinder- und Jugendtelefon, Nummer gegen Kummer, 116 111; 112: gesund.bund.de */
+ AD:{n:'Andorra',de:'Andorra',emerg:{a:'al 112'},inf:null}, /* 112: emergencias (govern.ad, policia.ad). La línea 175 de Infancia (govern.ad) es para avisar de situaciones de riesgo, no una línea de escucha para niños, así que no se da */
+ AT:{n:'Austria',de:'Austria',emerg:{a:'al 112'},inf:{a:'a Rat auf Draht, 147'}}, /* CHI: 147 Rat Auf Draht. 112 europeo */
+ BE:{n:'Bélgica',de:'Bélgica',emerg:{a:'al 112'},inf:{a:'a la línea AWEL, 102, o a Écoute-Enfants, 103',gratis:true}}, /* CHI: Jongerenlijn AWEL 102; 103: línea francófona Écoute-enfants (vlaanderen.be); 112: vlaanderen.be */
+ BA:{n:'Bosnia y Herzegovina',de:'Bosnia y Herzegovina',emerg:{a:'al 112'},inf:{a:'al Plavi Telefon, 0800 503 05'}}, /* CHI: Plavi Telefon (Blue phone), 080050305. 112 europeo */
+ BG:{n:'Bulgaria',de:'Bulgaria',emerg:{a:'al 112'},inf:{a:'al 116 111',gratis:true,h24:true}}, /* CHI: National Telephone Line for Children 116 111; 112: mvr.bg/112 */
+ CY:{n:'Chipre',de:'Chipre',emerg:{a:'al 112'},inf:{a:'al 116 111',gratis:true}}, /* CHI: Call 116111 Cyprus; 112/199: visitpolis.cy */
+ HR:{n:'Croacia',de:'Croacia',emerg:{a:'al 112'},inf:{a:'al Hrabri Telefon, 116 111'}}, /* CHI: Hrabritelefon, 116111. 112 europeo */
+ DK:{n:'Dinamarca',de:'Dinamarca',emerg:{a:'al 112'},inf:{a:'a la BørneTelefonen, 116 111'}}, /* CHI: BørneTelefonen (Børns Vilkår), 116111. 112: único número de emergencias (Comisión Europea) */
+ SK:{n:'Eslovaquia',de:'Eslovaquia',emerg:{a:'al 112'},inf:{a:'a la Linka detskej istoty, 116 111'}}, /* CHI: Linka Detskej Istoty, 116111 (0800 500 500). 112 europeo */
+ SI:{n:'Eslovenia',de:'Eslovenia',emerg:{a:'al 112'},inf:{a:'al teléfono TOM, 116 111'}}, /* CHI: TOM (ZPMS), 116 111. 112 europeo */
+ EE:{n:'Estonia',de:'Estonia',emerg:{a:'al 112'},inf:{a:'a Lasteabi, 116 111'}}, /* CHI: Lasteabi, 116111. 112: único número de emergencias (Comisión Europea) */
+ FI:{n:'Finlandia',de:'Finlandia',emerg:{a:'al 112'},inf:{a:'al 116 111'}}, /* CHI: Lasten ja Nuorten Puhelin (Mannerheim League), 116111. 112: único número de emergencias (Comisión Europea) */
+ FR:{n:'Francia',de:'Francia',emerg:{a:'al 112'},inf:{a:'al 119 (Allô Enfance en Danger)',gratis:true,h24:true}}, /* CHI: 119 - Allô Enfance en Danger (SNATED); 112 y 119: service-public.gouv.fr (119 gratuito y 24 h) */
+ GR:{n:'Grecia',de:'Grecia',emerg:{a:'al 112'},inf:{a:'al 116 111 o al 1056 (The Smile of the Child)'}}, /* CHI: The Smile of the Child, 1056 and 116111. 112 europeo */
+ HU:{n:'Hungría',de:'Hungría',emerg:{a:'al 112'},inf:{a:'a la Kék Vonal, 116 111'}}, /* CHI: Lelkisegély-vonal, Kék Vonal, 116111. 112 europeo */
+ IE:{n:'Irlanda',de:'Irlanda',emerg:{a:'al 112 o al 999'},inf:{a:'a Childline, 1800 66 66 66',gratis:true,h24:true}}, /* CHI: Childline Ireland (ISPCC), 1800 66 66 66; 112/999: gov.ie; Childline gratuita y 24 h: childline.ie */
+ IS:{n:'Islandia',de:'Islandia',emerg:{a:'al 112'},inf:{a:'al Hjálparsíminn de la Cruz Roja, 1717',gratis:true,h24:true,donde:'donde hay personas que escuchan y apoyan a quien lo necesita'}}, /* CHI: Red Cross Helpline 1717; 112: island.is. Línea de apoyo emocional general, no solo infantil */
+ IT:{n:'Italia',de:'Italia',emerg:{a:'al 112'},inf:{a:'al Telefono Azzurro, 19696'}}, /* CHI: Telefono Azzurro, 19696; 112: salute.gov.it */
+ LV:{n:'Letonia',de:'Letonia',emerg:{a:'al 112'},inf:{a:'al 116 111'}}, /* CHI: Bērnu un Pusaudžu Uzticības Tālrunis 116111. 112 europeo */
+ LI:{n:'Liechtenstein',de:'Liechtenstein',emerg:{a:'al 112'},inf:{a:'al 147 (Pro Juventute)',gratis:true,h24:true}}, /* CHI: Switzerland / Liechtenstein, Pro Juventute 147; 112: landespolizei.li; 147 gratuito y 24 h: llv.li */
+ LT:{n:'Lituania',de:'Lituania',emerg:{a:'al 112'},inf:{a:'a Vaikų linija, 116 111'}}, /* CHI: Vaiku Linija, 116111. 112 europeo */
+ LU:{n:'Luxemburgo',de:'Luxemburgo',emerg:{a:'al 112'},inf:{a:'al Kanner-Jugendtelefon, 116 111'}}, /* CHI: Kanner Jugendtelefon (KJT), 116111. 112 europeo */
+ MK:{n:'Macedonia del Norte',de:'Macedonia del Norte',emerg:{a:'al 112'},inf:null}, /* CHI: Alo Bushavko, +389 70 390 632 (número largo, no de servicio corto; no se da para no dar un número mal transcrito). 112 europeo. Solo emergencias */
+ MT:{n:'Malta',de:'Malta',emerg:{a:'al 112'},inf:{a:'al 116 111'}}, /* CHI: Support Line 179, 116 111; 112: pulizija.gov.mt */
+ MD:{n:'Moldavia',de:'Moldavia',emerg:{a:'al 112'},inf:{a:'al Telefonul Copilului, 116 111'}}, /* CHI: Telefonul Copilului 116111 Moldova. 112 europeo */
+ MC:{n:'Mónaco',de:'Mónaco',emerg:{a:'al 112'},inf:null}, /* 112: emergencias (pompiers.gouv.mc). Sin línea de infancia propia comprobada (el 119 es de Francia), solo emergencias */
+ ME:{n:'Montenegro',de:'Montenegro',emerg:{a:'al 112'},inf:{a:'al 116 111'}}, /* CHI: National Child Helpline of Montenegro, 116111. 112 europeo */
+ NO:{n:'Noruega',de:'Noruega',emerg:{a:'al 112'},inf:{a:'al Alarmtelefonen, 116 111'}}, /* CHI: Alarmtelefonen for barn og unge, 116111; 112: nkom.no */
+ NL:{n:'Países Bajos',de:'los Países Bajos',emerg:{a:'al 112'},inf:{a:'a la Kindertelefoon, 0800 0432',gratis:true}}, /* CHI: De Kindertelefoon, 0800 0432; 112: rijksoverheid.nl; gratuita: kindertelefoon.nl */
+ PL:{n:'Polonia',de:'Polonia',emerg:{a:'al 112'},inf:{a:'al 116 111'}}, /* CHI: Telefon Zaufania, 116111. 112 europeo */
+ PT:{n:'Portugal',de:'Portugal',emerg:{a:'al 112'},inf:{a:'al SOS Criança e Jovem, 116 111'}}, /* CHI: SOS Criança e Jovem (Instituto de Apoio à Criança), 116111. 112: único número de emergencias (Comisión Europea) */
+ GB:{n:'Reino Unido',de:'el Reino Unido',emerg:{a:'al 999 o al 112'},inf:{a:'a Childline, 0800 1111',gratis:true,h24:true}}, /* CHI: Childline UK (NSPCC), 0800 1111; 999 y 112: gov.uk/guidance/999-and-112; Childline 24 h: childline.org.uk */
+ CZ:{n:'República Checa',de:'la República Checa',emerg:{a:'al 112'},inf:{a:'a la Linka bezpečí, 116 111'}}, /* CHI: Linka Bezpečí, 116111. 112 europeo */
+ RO:{n:'Rumanía',de:'Rumanía',emerg:{a:'al 112'},inf:{a:'al Telefonul Copilului, 116 111'}}, /* CHI: Telefonul Copilului – Romania, 116111. 112: único número de emergencias (Comisión Europea) */
+ RS:{n:'Serbia',de:'Serbia',emerg:{a:'al 112'},inf:{a:'a la NADEL, 116 111'}}, /* CHI: NADEL - Nacionalna Dečija Linija, 116111. 112 europeo */
+ SE:{n:'Suecia',de:'Suecia',emerg:{a:'al 112'},inf:{a:'a BRIS, 116 111'}}, /* CHI: BRIS, 116111. 112: único número de emergencias (Comisión Europea) */
+ CH:{n:'Suiza',de:'Suiza',emerg:{a:'al 112'},inf:{a:'al 147 (Pro Juventute)'}}, /* CHI: Switzerland / Liechtenstein, Pro Juventute 147; 112: ch.ch */
+ UA:{n:'Ucrania',de:'Ucrania',emerg:{a:'al 112'},inf:{a:'a la línea para niños y jóvenes, 116 111'}}, /* CHI: The National Toll-Free Hotline for Children and Youth (La Strada Ukraine), 0 800 500 225 or 116 111. 112 europeo */
  OTRO:{n:'Otro país',de:'',emerg:null,inf:null} /* sin números: solo consejo de hablar con un adulto de confianza */
 };
-var ORDEN_PAISES=['ES','MX','AR','CO','CL','PE','VE','EC','GT','CU','BO','DO','HN','PY','SV','NI','CR','PA','UY','PR','US','OTRO'];
+var EUROPA=['AL','DE','AD','AT','BE','BA','BG','CY','HR','DK','SK','SI','EE','FI','FR','GR','HU','IE','IS','IT','LV','LI','LT','LU','MK','MT','MD','MC','ME','NO','NL','PL','PT','GB','CZ','RO','RS','SE','CH','UA'], AMERICA=['AR','BO','CL','CO','CR','CU','EC','SV','US','GT','HN','MX','NI','PA','PY','PE','PR','DO','UY','VE'];
+var ORDEN_PAISES=['ES'].concat(EUROPA,AMERICA,['OTRO']);
+/* v10: lista para el desplegable, en grupos. España va la primera, luego Europa y América por orden alfabético, y al final «Otro país» */
+var GRUPOS_PAISES=[{g:'',l:['ES']}].concat([{g:'Europa',l:EUROPA},{g:'América',l:AMERICA},{g:'',l:['OTRO']}]);
 var paisAct=PAISES.ES;
 function ayuda(p,k){
   var i=p.inf, e=p.emerg, gr=i&&i.gratis?'gratis ':'', hr=i&&i.h24?' a cualquier hora':'', dn;
@@ -338,7 +384,7 @@ function generar(d){
   res.saludo=nombre?elige(SALUDO_N,g).replace('{N}',nombre):elige(SALUDO_0,g);
   if(/\{N\}/.test(res.saludo))res.saludo=res.saludo.replace('{N}','');
   var ap=sensible?al(APERTURA_SUAVE):al(APERTURA), fe=grave?'':frEdad(edad,g);
-  var pm=(paisAct.de&&Math.random()<0.7)?' '+al(PAIS_MENCION).replace(/\{P\}/g,paisAct.de):'';
+  var pm=(paisAct.de&&Math.random()<0.7)?' '+al(PAIS_MENCION).replace(/\{P\}/g,paisAct.de).replace(/\bde el\b/g,'del'):'';
   res.parrafos.push(ap+(fe?' '+fe:'')+pm);
   /* 2. sus cosas bonitas: portarse bien, familia, mascotas, cole, amigos */
   var vida=[];
@@ -402,6 +448,6 @@ function generar(d){
   res.grave=grave;
   return res;
 }
-var api={generar:generar,paises:ORDEN_PAISES.map(function(c){return {c:c,n:PAISES[c].n};}),_plano:plano,_extraeDeseos:function(o){return extraeDeseos(plano(o),o);},_analiza:function(o){return analiza(plano(o));},_ayuda:function(c,k){return ayuda(PAISES[c],k);},_paises:PAISES};
+var api={generar:generar,paises:ORDEN_PAISES.map(function(c){return {c:c,n:PAISES[c].n};}),gruposPaises:GRUPOS_PAISES.map(function(x){return {g:x.g,l:x.l.map(function(c){return {c:c,n:PAISES[c].n};})};}),_plano:plano,_extraeDeseos:function(o){return extraeDeseos(plano(o),o);},_analiza:function(o){return analiza(plano(o));},_ayuda:function(c,k){return ayuda(PAISES[c],k);},_paises:PAISES};
 if(typeof module!=='undefined'&&module.exports)module.exports=api; else raiz.CartaSantaTexto=api;
 })(typeof window!=='undefined'?window:this);
