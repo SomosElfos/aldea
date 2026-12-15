@@ -448,6 +448,6 @@ function generar(d){
   res.grave=grave;
   return res;
 }
-var api={generar:generar,paises:ORDEN_PAISES.map(function(c){return {c:c,n:PAISES[c].n};}),gruposPaises:GRUPOS_PAISES.map(function(x){return {g:x.g,l:x.l.map(function(c){return {c:c,n:PAISES[c].n};})};}),_plano:plano,_extraeDeseos:function(o){return extraeDeseos(plano(o),o);},_analiza:function(o){return analiza(plano(o));},_ayuda:function(c,k){return ayuda(PAISES[c],k);},_paises:PAISES};
+var api={generar:generar,paises:ORDEN_PAISES.map(function(c){return {c:c,n:PAISES[c].n};}),gruposPaises:GRUPOS_PAISES.map(function(x){return {g:x.g,l:x.l.map(function(c){return {c:c,n:PAISES[c].n};})};}),_plano:plano,_extraeDeseos:function(o){return extraeDeseos(plano(o),o);},_analiza:function(o){return analiza(plano(o));},_ayuda:function(c,k){return ayuda(PAISES[c],k);},_paises:PAISES,_limpiaNombre:limpiaNombre,_limpiaEdad:limpiaEdad,_tieneFea:function(o){return tieneFea(plano(String(o||'')));}};
 if(typeof module!=='undefined'&&module.exports)module.exports=api; else raiz.CartaSantaTexto=api;
 })(typeof window!=='undefined'?window:this);

@@ -17,6 +17,8 @@
   box-shadow:0 18px 50px rgba(0,0,10,.55),0 0 0 6px rgba(255,255,255,.08);animation:cs-sube .5s both}
 .cs-papel:before{content:"";position:absolute;inset:8px;border:2px dashed rgba(196,30,45,.28);border-radius:6px;pointer-events:none}
 .cs-elfo-asoma{position:absolute;right:-8px;top:-34px;width:clamp(78px,15vw,118px);height:auto;transform:rotate(8deg);filter:drop-shadow(0 6px 8px rgba(0,0,0,.35));pointer-events:none;animation:cs-asoma 3.2s ease-in-out infinite}
+.cs-papel .cs-elfo-asoma{right:22px;top:2px;width:clamp(56px,5.6vw,66px)}.cs-papel .cs-elfo-asoma.cs-elfa-asoma{right:calc(22px + clamp(56px,5.6vw,66px) - 10px);transform:rotate(-6deg);animation-name:cs-asoma2;animation-delay:-1.6s}@media (max-width:560px){.cs-papel .cs-elfo-asoma{width:44px;top:108px;right:16px}.cs-papel .cs-elfo-asoma.cs-elfa-asoma{right:52px}}
+@keyframes cs-asoma2{0%,100%{transform:rotate(-6deg) translateY(0)}50%{transform:rotate(-2deg) translateY(-6px)}}
 @keyframes cs-asoma{0%,100%{transform:rotate(8deg) translateY(0)}50%{transform:rotate(4deg) translateY(-6px)}}
 .cs-encabezado{font-family:"CS Vibes","Guion",cursive;font-size:clamp(36px,7vw,50px);line-height:1;color:#a3172a;margin:0 0 14px;padding-right:clamp(70px,14vw,110px)}
 .cs-fila{display:flex;flex-wrap:wrap;gap:10px 18px;align-items:flex-end;margin-bottom:10px}
@@ -233,3 +235,137 @@ body.cs-en-oficina #ver-otra-vez,body.cs-en-oficina #saltar{display:none!importa
 .cs-lz-v{background:#9cf0a0;box-shadow:0 0 2px 1px rgba(110,230,120,.7),0 0 5px 2px rgba(70,200,90,.25)}
 @keyframes cs-titila{0%,100%{opacity:.18;transform:translate(-50%,-50%) scale(.75)}40%{opacity:1;transform:translate(-50%,-50%) scale(1)}62%{opacity:.7}}
 @media (prefers-reduced-motion:reduce){.cs-luces i{animation:none;opacity:.85}}
+
+/* ===== v11 · Elegir carta o chat, y chat con Papá Noel ===== */
+.cs-eleccion{width:min(860px,100%);margin:58px auto 0;text-align:center;color:#3a2412}
+.cs-el-tit{font-family:"CS Cormorant",Georgia,serif;font-weight:600;font-size:clamp(28px,4.4vw,40px);margin:0 0 6px;color:#fff7e6;text-shadow:0 2px 6px rgba(0,0,0,.55)}
+.cs-el-sub{margin:0 0 18px;color:#fff1d6;font-size:clamp(15px,2vw,17px);text-shadow:0 1px 4px rgba(0,0,0,.6)}
+.cs-el-cards{display:grid;grid-template-columns:1fr 1fr;gap:clamp(14px,2.4vw,24px)}
+.cs-el-card{position:relative;display:flex;flex-direction:column;align-items:center;gap:8px;padding:22px 18px 20px;border-radius:16px;border:2px solid #d9a441;background:linear-gradient(180deg,#fffaf0,#f6e6c4);box-shadow:0 0 0 3px #8b1a24 inset,0 10px 24px rgba(40,15,0,.45);cursor:pointer;font:inherit;color:#3a2412;transition:transform .15s ease,box-shadow .15s ease;-webkit-tap-highlight-color:transparent}
+.cs-el-card:hover{transform:translateY(-3px);box-shadow:0 0 0 3px #8b1a24 inset,0 14px 28px rgba(40,15,0,.5)}
+.cs-el-card:focus{outline:none}.cs-el-card:focus-visible{box-shadow:0 0 0 3px #8b1a24 inset,0 0 0 4px #ffd36b,0 10px 24px rgba(40,15,0,.45)}
+.cs-el-card b{font-family:"CS Cormorant",Georgia,serif;font-size:clamp(23px,3vw,28px);font-weight:700;color:#8b1a24;line-height:1.1}
+.cs-el-card .cs-el-txt{font-size:15px;line-height:1.4;max-width:300px}
+.cs-el-ico{font-size:44px;line-height:1;height:86px;display:flex;align-items:center;justify-content:center}
+.cs-el-ico img{width:auto;height:86px;filter:drop-shadow(0 3px 4px rgba(80,40,0,.35))}
+.cs-el-foto{width:86px;height:86px;border-radius:50%;overflow:hidden;border:3px solid #d9a441;box-shadow:0 0 0 2px #8b1a24;background:#14213d}
+.cs-el-foto img{width:100%;height:100%;object-fit:cover;object-position:12.5% 30%;display:block}
+.cs-el-estado{display:inline-flex;align-items:center;gap:6px;font-size:13.5px;font-weight:700;color:#1f6b3a;background:#e6f4ea;border-radius:99px;padding:3px 10px}
+.cs-el-estado i{width:9px;height:9px;border-radius:50%;background:#2ecc71;box-shadow:0 0 0 2px rgba(46,204,113,.3);animation:csLatido 1.8s ease-in-out infinite}
+.cs-el-estado.cs-ocupado{color:#8a4b00;background:#fdf0dc}.cs-el-estado.cs-ocupado i{background:#f39c12;box-shadow:0 0 0 2px rgba(243,156,18,.3)}
+.cs-el-boton{margin-top:4px;display:inline-block;padding:9px 18px;border-radius:99px;background:#8b1a24;color:#fff;font-weight:800;font-size:15px}
+.cs-el-chat .cs-el-boton{background:#1f6b3a}
+@keyframes csLatido{0%,100%{transform:scale(1)}50%{transform:scale(1.25)}}
+.cs-zona-chat{display:flex;flex-direction:column;overflow:hidden;padding:54px 12px calc(12px + env(safe-area-inset-bottom))}
+.cs-chat{position:relative;flex:1;min-height:0;width:min(760px,100%);margin:0 auto;display:flex;flex-direction:column;border-radius:16px;overflow:hidden;border:2px solid #d9a441;box-shadow:0 0 0 3px #8b1a24,0 12px 30px rgba(30,10,0,.5);background:#fbf3e2 url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='60' height='60'%3E%3Ctext x='8' y='22' font-size='12' fill='%23e9d7b0'%3E%E2%9D%84%3C/text%3E%3Ctext x='38' y='50' font-size='9' fill='%23ecdcbc'%3E%E2%9D%84%3C/text%3E%3C/svg%3E")}
+.cs-chat-cab{flex:none;display:flex;align-items:center;gap:12px;padding:10px 14px;background:linear-gradient(180deg,#a3202c,#7d1620);color:#fff;border-bottom:3px solid #d9a441}
+.cs-chat-foto{position:relative;flex:none;width:52px;height:52px;border-radius:50%;overflow:hidden;border:2px solid #f7e3a8;background:#14213d}
+.cs-chat-foto img{width:100%;height:100%;object-fit:cover;object-position:12.5% 30%;display:block}
+.cs-chat-quien{flex:1;min-width:0;display:flex;flex-direction:column;line-height:1.2}
+.cs-chat-quien b{font-family:"CS Cormorant",Georgia,serif;font-size:23px;font-weight:700;letter-spacing:.3px}
+.cs-chat-estado{display:inline-flex;align-items:center;gap:6px;font-size:13.5px;color:#ffe9c2}
+.cs-punto{width:10px;height:10px;border-radius:50%;background:#bbb;flex:none}
+.cs-online .cs-punto,.cs-escribe .cs-punto{background:#2ecc71;box-shadow:0 0 0 2px rgba(46,204,113,.35)}
+.cs-online .cs-punto{animation:csLatido 1.8s ease-in-out infinite}
+.cs-escribe .cs-estado-txt{font-style:italic}
+.cs-ausente .cs-punto{background:#f39c12}
+.cs-off .cs-punto{background:#9aa0a6}
+.cs-chat-elfos{flex:none;display:flex;align-items:flex-end}
+.cs-chat-elfos img{height:46px;width:auto;filter:drop-shadow(0 2px 3px rgba(0,0,0,.4))}
+.cs-chat-elfos img+img{margin-left:-6px}
+.cs-chat-lista{flex:1;min-height:0;overflow-y:auto;-webkit-overflow-scrolling:touch;padding:16px 14px 10px;display:flex;flex-direction:column;gap:9px;scroll-behavior:smooth}
+.cs-msg{max-width:min(78%,520px);display:flex;animation:csEntra .25s ease-out}
+.cs-msg p{margin:0;padding:10px 14px;border-radius:18px;font-size:16.5px;line-height:1.42;overflow-wrap:anywhere}
+.cs-msg-santa{align-self:flex-start}
+.cs-msg-santa p{background:#fffdf7;color:#3a2412;border:1.5px solid #e2c88e;border-bottom-left-radius:5px;box-shadow:0 2px 5px rgba(80,40,0,.12)}
+.cs-msg-nino{align-self:flex-end}
+.cs-msg-nino p{background:#1f6b3a;color:#fff;border-bottom-right-radius:5px;box-shadow:0 2px 5px rgba(0,40,10,.2)}
+.cs-msg-nota p small{display:block;margin-top:6px;color:#7a5a32;font-size:14.5px}
+.cs-tecleando{align-items:center;gap:8px;padding:9px 14px;background:#fffdf7;border:1.5px dashed #e2c88e;border-radius:18px;border-bottom-left-radius:5px;color:#8a6a3a;font-size:14.5px;font-style:italic}
+.cs-puntos{display:inline-flex;gap:4px}
+.cs-puntos i{width:7px;height:7px;border-radius:50%;background:#a3202c;animation:csPunto 1.2s infinite ease-in-out}
+.cs-puntos i:nth-child(2){animation-delay:.18s}.cs-puntos i:nth-child(3){animation-delay:.36s}
+@keyframes csPunto{0%,60%,100%{transform:translateY(0);opacity:.45}30%{transform:translateY(-5px);opacity:1}}
+@keyframes csEntra{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+.cs-msg-sis{align-self:center;font-size:13.5px;font-weight:700;padding:4px 12px;border-radius:99px;background:#efe3c8;color:#6b4c25;margin:4px 0}
+.cs-sis-online{background:#e6f4ea;color:#1f6b3a}
+.cs-sis-off{background:#ececec;color:#5f6368}
+.cs-chat-rapidas{flex:none;display:flex;flex-wrap:wrap;gap:8px;justify-content:center;padding:0 12px}
+.cs-chat-rapidas:not(:empty){padding:8px 12px 2px}
+.cs-rapida{font:inherit;font-size:15px;font-weight:700;padding:8px 14px;border-radius:99px;border:2px solid #1f6b3a;background:#fff;color:#1f6b3a;cursor:pointer}
+.cs-rapida:hover{background:#e6f4ea}
+.cs-rapida-ok{background:#1f6b3a;color:#fff}
+.cs-rapida-ok:hover{background:#185730}
+.cs-chat-pais{font:inherit;font-size:16px;padding:8px 10px;border-radius:12px;border:2px solid #d9a441;background:#fff;color:#3a2412;max-width:100%}
+.cs-chat-pie{flex:none;display:flex;gap:8px;padding:10px 12px 12px;background:#f3e4c2;border-top:2px solid #e2c88e}
+.cs-chat-in{flex:1;min-width:0;font:inherit;font-size:16px;padding:11px 16px;border-radius:99px;border:2px solid #d9a441;background:#fff;color:#3a2412}
+.cs-chat-in:focus{outline:none;border-color:#1f6b3a;box-shadow:0 0 0 3px rgba(31,107,58,.18)}
+.cs-chat-env{flex:none;font:inherit;font-size:16px;font-weight:800;padding:0 20px;border-radius:99px;border:none;background:#a3202c;color:#fff;cursor:pointer}
+.cs-chat-env:disabled{background:#c9a3a6;cursor:default}
+.cs-chat-fin{flex:none;display:flex;justify-content:center;padding:12px;background:#f3e4c2;border-top:2px solid #e2c88e}
+.cs-chat-carta{font:inherit;font-size:16px;font-weight:800;padding:12px 22px;border-radius:99px;border:none;background:#8b1a24;color:#fff;cursor:pointer;box-shadow:0 4px 10px rgba(80,0,0,.3)}
+@media (max-width:640px){
+ .cs-eleccion{margin-top:48px}
+ .cs-el-cards{grid-template-columns:1fr;gap:12px}
+ .cs-el-card{flex-direction:row;flex-wrap:wrap;justify-content:center;text-align:center;padding:14px 12px 16px;gap:6px 10px}
+ .cs-el-ico,.cs-el-foto{width:64px;height:64px}.cs-el-ico img{height:64px}.cs-el-ico{font-size:34px}
+ .cs-el-card b{font-size:23px;flex-basis:calc(100% - 90px);text-align:left}
+ .cs-el-card .cs-el-txt{font-size:14.5px;flex-basis:100%;max-width:none}
+ .cs-zona-chat{padding:48px 6px calc(6px + env(safe-area-inset-bottom))}
+ .cs-chat-cab{padding:8px 10px;gap:10px}
+ .cs-chat-foto{width:44px;height:44px}
+ .cs-chat-quien b{font-size:20px}
+ .cs-chat-elfos img{height:38px}
+ .cs-msg{max-width:86%}
+ .cs-msg p{font-size:16px}
+ .cs-chat-env{padding:0 14px}
+}
+@media (prefers-reduced-motion:reduce){.cs-msg,.cs-puntos i,.cs-punto,.cs-el-estado i{animation:none!important}}
+
+/* v11b · icono de chat navideño (rojo y dorado, propio) */
+.cs-el-ico-chat{position:relative;width:96px;height:96px}
+.cs-el-icono{width:96px;height:96px;display:block;filter:drop-shadow(0 4px 6px rgba(80,10,0,.35));transition:transform .2s ease}
+.cs-el-chat:hover .cs-el-icono{transform:rotate(-6deg) scale(1.05)}
+.cs-el-badge{position:absolute;right:6px;top:8px;width:16px;height:16px;border-radius:50%;background:#2ecc71;border:3px solid #fffaf0;box-shadow:0 0 0 0 rgba(46,204,113,.6);animation:csAura 1.8s ease-out infinite}
+.cs-el-badge.cs-ocupado{background:#f39c12;animation:none}
+@keyframes csAura{0%{box-shadow:0 0 0 0 rgba(46,204,113,.6)}70%{box-shadow:0 0 0 9px rgba(46,204,113,0)}100%{box-shadow:0 0 0 0 rgba(46,204,113,0)}}
+.cs-el-card b.cs-el-linea{display:inline-flex;align-items:center;gap:8px}
+.cs-el-dot{flex:none;width:11px;height:11px;border-radius:50%;background:#2ecc71;box-shadow:0 0 0 3px rgba(46,204,113,.25);animation:csLatido 1.6s ease-in-out infinite}
+.cs-el-dot.cs-ocupado{background:#f39c12;box-shadow:0 0 0 3px rgba(243,156,18,.25);animation:none}
+.cs-el-chat .cs-el-boton{background:linear-gradient(180deg,#b5232f,#86161f);border:2px solid #e3b04b;box-shadow:0 3px 8px rgba(120,10,10,.3)}
+.cs-el-carta .cs-el-boton{background:#fff;color:#8b1a24;border:2px solid #8b1a24}
+@media (max-width:640px){
+ .cs-el-ico-chat,.cs-el-icono{width:70px;height:70px}
+ .cs-el-badge{width:13px;height:13px;right:3px;top:5px;border-width:2px}
+ .cs-el-card b.cs-el-linea{font-size:21px}
+}
+@media (prefers-reduced-motion:reduce){.cs-el-badge,.cs-el-dot{animation:none!important}}
+
+/* ===== v12 · elfo y elfa en la tarjeta de la carta, botones de cerrar ===== */
+.cs-el-ico-elfos{gap:2px}
+.cs-el-ico-elfos img{height:82px}
+.cs-el-ico-elfos img+img{margin-left:-4px}
+.cs-chat-cerrar,.cs-carta-cerrar{flex:none;display:flex;align-items:center;justify-content:center;width:44px;height:44px;padding:0;border-radius:50%;cursor:pointer;-webkit-tap-highlight-color:transparent}
+.cs-chat-cerrar{margin-left:4px;border:2px solid #e3b04b;background:rgba(255,255,255,.14);color:#fff}
+.cs-chat-cerrar:hover{background:rgba(255,255,255,.28)}
+.cs-chat-cerrar svg,.cs-carta-cerrar svg{width:22px;height:22px;display:block}
+.cs-chat-cerrar:focus-visible,.cs-carta-cerrar:focus-visible{outline:3px solid #ffd36b;outline-offset:2px}
+.cs-carta-cerrar{position:sticky;float:right;top:4px;margin:-2px 0 -42px;right:14px;z-index:5;border:2px solid #d9a441;background:#8b1a24;color:#fff;box-shadow:0 0 0 2px #f7e3a8,0 4px 10px rgba(60,10,0,.4)}
+.cs-carta-cerrar:hover{background:#a3202c}
+@media (max-width:640px){
+ .cs-el-ico-elfos{width:78px;height:64px}
+ .cs-el-ico-elfos img{height:60px}
+ .cs-chat-cerrar,.cs-carta-cerrar{width:44px;height:44px}
+ .cs-chat-elfos{display:none}
+ .cs-carta-cerrar{right:8px;top:4px}
+}
+@media print{.cs-carta-cerrar,.cs-chat-cerrar{display:none!important}}
+
+#cs-print .cs-carta-cerrar{display:none!important}
+
+/* v13 · hermanos y hermanas */
+.cs-chat-fin{flex-wrap:wrap;gap:10px;align-items:center}
+.cs-chat-hermano{font:inherit;font-size:15px;font-weight:800;padding:11px 20px;border-radius:99px;border:2px solid #8b1a24;background:#fff8e6;color:#8b1a24;cursor:pointer;box-shadow:0 3px 8px rgba(80,0,0,.18);min-height:44px;line-height:1.2}
+.cs-chat-hermano:hover,.cs-chat-hermano:focus-visible{background:#ffefc4}
+@media (max-width:640px){.cs-chat-fin{flex-direction:column}.cs-chat-fin .cs-boton,.cs-chat-fin button{width:100%;max-width:340px}}
+@media print{.cs-chat-fin{display:none!important}}

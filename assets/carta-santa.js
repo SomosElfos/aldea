@@ -48,7 +48,7 @@ function htmlCarta(r){
    '<i class="cs-baston" aria-hidden="true"></i><i class="cs-oro" aria-hidden="true"></i>'+
    '<svg class="cs-copos" aria-hidden="true">'+copos()+'</svg>'+
    ['tl','tr','bl','br'].map(function(k){return '<img class="cs-esq '+k+'" src="'+ESQUINA+'" alt="" aria-hidden="true">';}).join('')+
-   '<header class="cs-membrete"><div class="cs-santa"><img src="'+SANTA_IMG+'" alt="Papá Noel"></div><div><div class="cs-mem-sup">Taller de los elfos</div><div class="cs-mem-polo">Polo Norte</div><div class="cs-mem-inf">Oficina de cartas de Papá Noel</div></div><div class="cs-elfos"><img class="cs-elfo-mini" src="assets/elfo.webp" alt=""><img class="cs-elfo-mini" src="assets/elfa.webp" alt=""></div></header>'+
+   '<header class="cs-membrete"><div class="cs-santa"><img src="'+SANTA_IMG+'" alt="Papá Noel"></div><div><div class="cs-mem-sup">Taller de los elfos</div><div class="cs-mem-polo">Polo Norte</div><div class="cs-mem-inf">Oficina de cartas de Papá Noel</div></div></header>'+
    '<img class="cs-divisor" src="'+DIVISOR+'" alt="" aria-hidden="true">'+
    '<p class="cs-fecha">'+esc(r.fecha)+'</p>'+
    '<p class="cs-saludo">'+esc(r.saludo)+'</p>'+
@@ -162,19 +162,39 @@ function iniciar(ctx){
   var tit=$('#juego-titulo'); if(tit)tit.textContent='Escribe tu carta a Santa';
   S.Sonido.pista('cartas');
   st={ctx:ctx,timers:[],datos:{nombre:'',edad:'',genero:'',pais:'ES',texto:''},vv:null};
-  pintaFormulario();
+  if(window.CartaSantaChat)pintaEleccion(); else pintaFormulario();
+}
+function titulo(t){ var tit=$('#juego-titulo'); if(tit)tit.textContent=t; }
+/* v11 · elegir entre escribir la carta o chatear con Papá Noel */
+function pintaEleccion(){
+  limpiaTimers(); var c=st.ctx.cuerpo; c.innerHTML=''; titulo('Escribe o chatea con Papá Noel');
+  var libre=window.CartaSantaChat.disponible();
+  var z=document.createElement('div'); z.className='cs-zona';
+  z.innerHTML='<div class="cs-eleccion"><h2 class="cs-el-tit">¿Qué te apetece hacer?</h2><p class="cs-el-sub">Papá Noel lee todas las cartas y, a ratitos, también se conecta al chat mágico.</p>'+
+   '<div class="cs-el-cards">'+
+   '<button type="button" class="cs-el-card cs-el-carta"><span class="cs-el-ico cs-el-ico-elfos"><img src="assets/elfo.webp" alt=""><img src="assets/elfa.webp" alt=""></span><b>Escribir mi carta</b><span class="cs-el-txt">Escribe tu carta y Papá Noel te contestará con otra que podrás guardar o imprimir.</span><span class="cs-el-boton">✍️ Escribir</span></button>'+
+   '<button type="button" class="cs-el-card cs-el-chat" aria-label="'+(libre?'Papá Noel está en línea. Chatea con él un ratito':'Papá Noel está ocupado. Vuelve mañana')+'"><span class="cs-el-ico cs-el-ico-chat"><svg class="cs-el-icono" viewBox="0 0 96 96" aria-hidden="true" focusable="false"><defs><radialGradient id="csIcoG" cx="38%" cy="32%" r="75%"><stop offset="0" stop-color="#d9404a"/><stop offset="1" stop-color="#7d1620"/></radialGradient></defs><circle cx="48" cy="48" r="43" fill="url(#csIcoG)" stroke="#e3b04b" stroke-width="5"/><circle cx="48" cy="48" r="37" fill="none" stroke="#f7e3a8" stroke-width="1.2" opacity=".55"/><path d="M27 35h40a8 8 0 0 1 8 8v17a8 8 0 0 1-8 8H44l-13 10v-10h-4a8 8 0 0 1-8-8V43a8 8 0 0 1 8-8z" fill="#fffaf0" stroke="#e3b04b" stroke-width="2.2" stroke-linejoin="round"/><circle cx="36" cy="51.5" r="3.6" fill="#a3202c"/><circle cx="47" cy="51.5" r="3.6" fill="#a3202c"/><circle cx="58" cy="51.5" r="3.6" fill="#a3202c"/><path d="M57 36c2-9 9-16 20-17-2 5-1 11 1 17z" fill="#c8202e" stroke="#7d1620" stroke-width="1"/><rect x="54" y="33" width="27" height="6.5" rx="3.2" fill="#fff" stroke="#e3b04b" stroke-width="1"/><circle cx="77.5" cy="18.5" r="4.2" fill="#fff" stroke="#e3b04b" stroke-width="1"/><path d="M21 20l1.6 3.6 3.6 1.6-3.6 1.6L21 30.4l-1.6-3.6-3.6-1.6 3.6-1.6z" fill="#ffd36b"/></svg></span><b class="cs-el-linea"><i class="cs-el-dot'+(libre?'':' cs-ocupado')+'"></i>'+(libre?'Papá Noel está en línea':'Papá Noel está ocupado')+'</b><span class="cs-el-txt">'+(libre?'Tiene un ratito para charlar contigo, como en un chat de verdad.':'Hoy ya ha charlado contigo. ¡Vuelve mañana!')+'</span><span class="cs-el-boton">'+(libre?'Chatea con él un ratito':'Vuelve mañana')+'</span></button>'+
+   '</div></div>';
+  c.appendChild(z);
+  $('.cs-el-carta',z).addEventListener('click',function(){ S.Sonido.campanita(); titulo('Escribe tu carta a Santa'); pintaFormulario(); });
+  $('.cs-el-chat',z).addEventListener('click',function(){ S.Sonido.campanita(); abreChat(); });
+}
+function abreChat(){
+  limpiaTimers(); titulo('Chatea con Papá Noel');
+  S.contar('chat-santa','Chat con Papá Noel');
+  st.chat=window.CartaSantaChat.abrir(st.ctx.cuerpo,{santa:SANTA_IMG,sonido:function(){ try{S.Sonido.tum();}catch(e){} },alCerrar:function(){ window.CartaSantaChat.parar(); st.chat=null; S.Sonido.campanita(); pintaEleccion(); },alCarta:function(){ window.CartaSantaChat.parar(); st.chat=null; S.Sonido.campanita(); titulo('Escribe tu carta a Santa'); pintaFormulario(); },alFin:function(){ S.contar('fin-chat-santa','Fin: Chat con Papá Noel'); }});
 }
 function limpiaTimers(){ if(!st)return; st.timers.forEach(clearTimeout); st.timers=[]; }
 function despues(ms,fn){ var id=setTimeout(function(){ if(st)fn(); },ms); st.timers.push(id); }
 function pintaFormulario(){
   limpiaTimers(); var c=st.ctx.cuerpo; c.innerHTML=''; var dd=st.datos;
   var z=document.createElement('div'); z.className='cs-zona';
-  z.innerHTML='<form class="cs-papel" autocomplete="off" novalidate>'+
-   '<img class="cs-elfo-asoma" src="assets/elfo.webp" alt="">'+
+  z.innerHTML='<button type="button" class="cs-carta-cerrar" aria-label="Cerrar carta" title="Cerrar carta"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M6 6l12 12M18 6L6 18" stroke="currentColor" stroke-width="3" stroke-linecap="round"/></svg></button>'+'<form class="cs-papel" autocomplete="off" novalidate>'+
+   '<img class="cs-elfo-asoma cs-elfa-asoma" src="assets/elfa.webp" alt=""><img class="cs-elfo-asoma" src="assets/elfo.webp" alt="">'+
    '<p class="cs-encabezado">Querido Papá Noel,</p>'+
    '<div class="cs-fila"><label class="cs-campo cs-nombre"><span>Me llamo</span><input id="cs-nombre" name="nombre" maxlength="30" autocomplete="off" autocapitalize="words" spellcheck="false" placeholder="tu nombre" enterkeyhint="next"></label>'+
    '<label class="cs-campo cs-edad"><span>y tengo</span><input id="cs-edad" name="edad" inputmode="numeric" pattern="[0-9]*" maxlength="2" autocomplete="off" placeholder="?" enterkeyhint="next"><span>años</span></label></div>'+
-   '<div class="cs-genero" role="group" aria-label="Para que Papá Noel te escriba bien"><span>Papá Noel te escribirá como a</span><button type="button" data-g="o" aria-pressed="false">un niño</button><button type="button" data-g="a" aria-pressed="false">una niña</button></div>'+
+   '<div class="cs-genero" role="group" aria-label="Para que Papá Noel te escriba bien"><span>Papá Noel te escribirá como a</span><button type="button" data-g="o" aria-pressed="false">un niño</button><button type="button" data-g="a" aria-pressed="false">una niña</button><button type="button" data-g="n" aria-pressed="false">prefiero no responder</button></div>'+
    '<label class="cs-campo cs-pais"><span>¿Desde qué país me escribes?</span><select id="cs-pais" name="pais" aria-label="País desde el que escribes">'+(T.gruposPaises||[{g:'',l:T.paises}]).map(function(G){ var o=G.l.map(function(x){return '<option value="'+x.c+'">'+x.n+'</option>';}).join(''); return G.g?'<optgroup label="'+G.g+'">'+o+'</optgroup>':o; }).join('')+'</select></label>'+
    '<label for="cs-texto" class="cs-pregunta">¿Qué le quieres pedir o contar a Santa?</label>'+
    '<textarea id="cs-texto" class="cs-texto" name="texto" maxlength="2000" placeholder="Escribe aquí tu carta…" enterkeyhint="enter"></textarea><span class="cs-cuenta" aria-hidden="true"></span>'+
@@ -193,9 +213,10 @@ function pintaFormulario(){
   /* que el teclado del móvil no tape lo que se escribe */
   z.addEventListener('focusin',function(ev){ var el=ev.target; if(!/INPUT|TEXTAREA/.test(el.tagName))return; setTimeout(function(){ try{el.scrollIntoView({block:el.tagName==='TEXTAREA'?'start':'center',behavior:'smooth'});}catch(x){el.scrollIntoView();} },320); });
   ajustaTeclado();
+  var xc=$('.cs-carta-cerrar',z); if(xc)xc.addEventListener('click',function(){ dd.nombre=n.value; dd.edad=e.value; dd.texto=t.value; dd.pais=pa.value; S.Sonido.campanita(); pintaEleccion(); });
   f.addEventListener('submit',function(ev){ ev.preventDefault();
     dd.nombre=n.value; dd.edad=e.value; dd.texto=t.value; dd.pais=pa.value;
-    if(!dd.texto.trim()&&!dd.nombre.trim()){ $('.cs-aviso',z).textContent='Escribe tu nombre o unas palabras para Papá Noel, ¡le hará mucha ilusión!'; t.focus(); return; }
+    if(!dd.texto.trim()){ $('.cs-aviso',z).textContent='¡Ups! ¡Por los cascabeles de Rodolfo! No has escrito nada en la carta.'; t.focus(); return; }
     if(document.activeElement)document.activeElement.blur();
     enviar();
   });
@@ -230,10 +251,11 @@ function muestraCarta(animar){
   if(!st)return; limpiaTimers(); if(!st.res)st.res=T.generar(st.datos);
   var c=st.ctx.cuerpo; c.innerHTML='';
   var z=document.createElement('div'); z.className='cs-zona cs-resp';
-  z.innerHTML='<article class="cs-carta'+(animar?' revela':'')+'" id="cs-carta" aria-label="Carta de Papá Noel">'+htmlCarta(st.res)+'</article>'+
+  z.innerHTML='<button type="button" class="cs-carta-cerrar" aria-label="Cerrar carta" title="Cerrar carta"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M6 6l12 12M18 6L6 18" stroke="currentColor" stroke-width="3" stroke-linecap="round"/></svg></button>'+'<article class="cs-carta'+(animar?' revela':'')+'" id="cs-carta" aria-label="Carta de Papá Noel">'+htmlCarta(st.res)+'</article>'+
    '<div class="cs-botones"><button type="button" class="boton verde cs-imprimir">🖨️ Imprimir carta</button><button type="button" class="boton azul cs-descargar">⬇️ Descargar imagen</button><button type="button" class="boton suave cs-otra">✍️ Escribir otra carta</button></div>'+
    '<p class="cs-nota">La carta se imprime en una hoja A4 a todo color. También puedes descargarla como imagen.</p>';
   c.appendChild(z); st.zona=z; z.scrollTop=0;
+  var xl=$('.cs-carta-cerrar',z); if(xl)xl.addEventListener('click',function(){ S.Sonido.campanita(); pintaEleccion(); });
   $('.cs-imprimir',z).addEventListener('click',imprimir);
   $('.cs-descargar',z).addEventListener('click',function(){ descargar(this); });
   $('.cs-otra',z).addEventListener('click',function(){ st.datos.texto=''; st.res=null; pintaFormulario(); });
@@ -287,8 +309,6 @@ function dibuja(r,imgs){
     cx.save(); cx.beginPath(); cx.ellipse(mx,my,rx,ry,0,0,6.2832); cx.clip(); cx.drawImage(imgs.santa,SANTA_REC[0],SANTA_REC[1],SANTA_REC[2],SANTA_REC[3],mx-rx,my-ry,2*rx,2*ry); cx.restore();
     cx.beginPath(); cx.ellipse(mx,my,rx,ry,0,0,6.2832); cx.lineWidth=5; cx.strokeStyle='#d9a441'; cx.stroke(); }
   var ew=64, eb=y+142; /* el elfo y la elfa juntos, a la misma altura de pies */
-  if(imgs.elfo)cx.drawImage(imgs.elfo,W/2+392-ew+4,eb-ew*imgs.elfo.height/imgs.elfo.width,ew,ew*imgs.elfo.height/imgs.elfo.width);
-  if(imgs.elfa)cx.drawImage(imgs.elfa,W/2+392-4,eb-ew*imgs.elfa.height/imgs.elfa.width,ew,ew*imgs.elfa.height/imgs.elfa.width);
   cx.fillStyle='#1f6b3a'; cx.font='700 16px "CS Cinzel", serif'; try{cx.letterSpacing='5px';}catch(x){} cx.fillText('TALLER DE LOS ELFOS',W/2,y+26); try{cx.letterSpacing='3px';}catch(x){}
   var gg=cx.createLinearGradient(0,y+40,0,y+110); gg.addColorStop(0,'#e9b84f'); gg.addColorStop(.55,'#a8731f'); gg.addColorStop(1,'#d9a441'); cx.fillStyle=gg; cx.font='700 66px "CS Cinzel", serif'; cx.fillText('POLO NORTE',W/2,y+104); try{cx.letterSpacing='0px';}catch(x){}
   cx.fillStyle='#8b1a24'; cx.font='italic 600 27px "CS Cormorant", serif'; cx.fillText('Oficina de cartas de Papá Noel',W/2,y+142);
@@ -332,7 +352,7 @@ function descargar(btn){
   }).catch(function(){ btn.disabled=false; btn.innerHTML=txt; });
 }
 
-function parar(){ if(!st)return; limpiaTimers(); if(st.vv&&window.visualViewport){window.visualViewport.removeEventListener('resize',st.vv); window.visualViewport.removeEventListener('scroll',st.vv);} var p=document.getElementById('cs-print'); if(p)p.remove(); finImpresion(); st=null; }
+function parar(){ if(!st)return; limpiaTimers(); if(window.CartaSantaChat)window.CartaSantaChat.parar(); if(st.vv&&window.visualViewport){window.visualViewport.removeEventListener('resize',st.vv); window.visualViewport.removeEventListener('scroll',st.vv);} var p=document.getElementById('cs-print'); if(p)p.remove(); finImpresion(); st=null; }
 S.Juegos['carta-santa']={titulo:'Carta a Santa',fondo:'assets/correos.webp',iniciar:iniciar,parar:parar};
 window.CartaSanta={_preparaImpresion:preparaImpresion,_dibuja:function(){ return st&&st.res?dibuja:null; },_estado:function(){return st;},abrirOficina:abrirOficina,_retoque:function(si){var o=document.querySelector('.cs-oficina'); if(o)o.classList.toggle('cs-retoque',!!si);},_descargarDataURL:function(){
   if(!st||!st.res)return Promise.resolve(null); var r=st.res; var fuentes=['500 30px "CS Cormorant"','italic 600 30px "CS Cormorant"','40px "CS Vibes"','60px "CS Firma"','700 40px "CS Cinzel"'];
