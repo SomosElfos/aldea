@@ -844,6 +844,8 @@ C.procesa=function(o){
   if(n.split(/\s+/).length<=6&&(TEMAS[0].re.test(n)||/\b(adios|vale|si|ok|gracias|igualmente|tu tambien|besos|un beso|abrazo|feliz navidad|chao|bye|te quiero|jo jo jo)\b/.test(n)||!/[a-z]{3,}/.test(n))){
    var nm1=m.nombre?', '+m.nombre:'';return {txt:[this.elige(['¡Adiós'+nm1+'! ¡Feliz Navidad!','¡Un abrazo enorme'+nm1+'! ¡Hasta pronto!','¡Adiós, adiós'+nm1+'! Me ha encantado hablar contigo.'])],fin:true,adios:true};}}
  var fin=this.ultimo();
+ var TIT_RE=/\b(el |los )?patit[oa]s? fe[oa]s?\b|\bla bella y la bestia\b|\bel lobo feroz\b|\bla bruja (fea|piruja)\b|\bel ogro\b|\bel monstruo de colores\b|\bmonstruos?,? s\.?a\.?\b|\bel grufalo\b|\bmi villano favorito\b/g;
+ if(TIT_RE.test(n)){o=o.replace(/patit([oa])s? fe([oa])s?/gi,'patit$1').replace(/bella y la bestia/gi,'bella').replace(/bruja fea/gi,'bruja');n=pl(o).replace(/([a-z])\1{2,}/g,'$1');}
  var seg=this.seguridad(o,n);
  this.aprende(o,n);
  if(seg.serio){out=out.concat(seg.partes);this.ctx=null;
@@ -862,7 +864,7 @@ C.procesa=function(o){
  if(tq||(this.fase!=='nombre'&&BROMA_SANTA.test(nn)&&!/\?\s*$/.test(o))){
   out.push(this.elige(tq==='come'?COME_RESP:tq==='fantasia'?FANT_RESP:tq?TONTEO[tq].r:BROMA_RESP).replace(/\{n\}/g,this.mem.nombre?', '+this.mem.nombre:''));
   if(fin)return {txt:out,fin:true};
-  if(this.fase==='libre'){if(tq==='come'||tq==='fantasia')this.ctx=null;var qb=this.ultimaQ&&this.ctx?'Pero dime, '+this.ultimaQ.replace(/^¿/,'¿').replace(/^(¿)(Y |Y dime, |Cuéntame, )?(.)/,function(_,q,y,c){return q+c.toLowerCase();}):this.siguientePregunta(false);if(qb)out.push(qb.replace(/^Pero dime, ¿/,'Pero dime, ¿'));}else out.push(this.preguntaFase());
+  if(this.fase==='libre'){if(tq==='come'||tq==='fantasia')this.ctx=null;var qb=this.ultimaQ&&this.ctx?'Pero dime, '+(this.ultimaQ.charAt(0)!=='¿'&&this.ultimaQ.lastIndexOf('¿')>0?this.ultimaQ.slice(this.ultimaQ.lastIndexOf('¿')):this.ultimaQ).replace(/^(¿)(Y |Y dime, |Cuéntame, )?(.)/,function(_,q,y,c){return q+c.toLowerCase();}):this.siguientePregunta(false);if(qb)out.push(qb.replace(/^Pero dime, ¿/,'Pero dime, ¿'));}else out.push(this.preguntaFase());
   return {txt:out};}
  if(this.fase==='nombre')return this.faseNombre(o,n,out,fin);
  if(this.fase==='edad')return this.faseEdad(o,n,out,fin);
