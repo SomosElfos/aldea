@@ -852,6 +852,15 @@ C.procesa=function(o){
   if(fin)return {txt:out,fin:true};
   out.push(this.fase==='libre'?this.elige(CUIDA_SIGUE):this.preguntaFase());
   return {txt:out};}
+ if(this.fase!=='nombre'&&(this.ctx==='deseos'||/\b(quiero|pido|pedirte|me gustaria|deseo|traeme|regalame|me traigas|me traes|traerme)\b/.test(n))){
+  for(var ide=0;ide<DESEO_ESP.length;ide++){if(DESEO_ESP[ide][0].test(n)){
+   m.preg.deseos=1; out.push(this.elige(DESEO_ESP[ide][1]).replace(/\{n\}/g,m.nombre?', '+m.nombre:''));
+   if(fin)return {txt:out,fin:true};
+   m.deseoEsp=(m.deseoEsp||0)+1;
+   if(m.deseoEsp<=2&&!m.deseos.length){this.ctx='deseos';out.push(this.elige(['¿Y hay algún juguete o regalo que te haga mucha ilusión?','Y dime, ¿qué juguete te gustaría encontrar debajo del árbol?','¿Y algún regalo que mis elfos y elfas puedan fabricar en el taller?']));}
+   else {this.ctx=null;out.push(this.fase==='libre'?this.siguientePregunta():this.preguntaFase());}
+   return {txt:out};}}
+ }
  var nn=n.replace(/([a-z])\1{2,}/g,'$1'), tq=null;
  if(this.fase!=='nombre'&&!seg.serio&&nn.split(/\s+/).length<=12&&!/\b(te odio|caca|culo|pedo|idiota|estupid|imbecil|callate|me caes mal)/.test(nn)){for(var tk in TONTEO){if(TONTEO[tk].re.test(nn)){var resto=nn;for(var tk2 in TONTEO)resto=resto.replace(new RegExp(TONTEO[tk2].re.source,'g'),' ');if(!T._tieneFea(resto))tq=tk;break;}}}
  if(tq&&seg.feo)seg.partes.pop();
@@ -1299,6 +1308,14 @@ var FORMA_DESEOS={
  sorpresa:['¡Qué bonito! Una sorpresa es lo más mágico que hay. Aun así, si hay algo que te haga especial ilusión, puedes contármelo cuando quieras.','Me encanta que quieras una sorpresa. Los elfos y las elfas adoran preparar sorpresas. Si más tarde se te ocurre algo, me lo cuentas.','¡Una sorpresa! Esa es de las mejores peticiones. La magia decidirá, y yo me encargo de que sea bonita.'],
  nada:['Qué bonito que no necesites nada. A veces lo mejor de la Navidad es estar en familia. Si algún día se te ocurre algo, me lo cuentas.','¿Nada de nada? ¡Qué corazón tan grande! Si cambias de idea, aquí estoy.','Me gusta que estés tan a gusto con lo que tienes. Si más adelante quieres pedirme algo, me lo cuentas.'],
  nose:['No pasa nada, ¡no hay prisa! Piensa en lo que más te ha hecho sonreír últimamente y empieza por ahí.','A veces cuesta decidir. Cierra los ojos un segundo e imagina qué te gustaría encontrar debajo del árbol. ¿Qué ves?','Sin prisa. ¿Qué es lo que más te gusta hacer? A lo mejor de ahí sale una idea.']};
+var DESEO_ESP=[
+ [/\b(novi[oa]s?|noviet[oa]|un chico|una chica|casarme|marido|esposa|mujer para mi|hombre para mi|enamorad[oa]|un amor|amor de verdad|beso de amor|crush)\b/,['¡Jo, jo, jo! ¡Vaya, vaya{n}! Eso no cabe en mi saco. El amor no se fabrica en el taller de los elfos y las elfas, llega solito cuando tiene que llegar, y todavía queda mucho para eso.','¡Jo, jo, jo! Se me han puesto los mofletes más rojos que el gorro. Eso no lo puedo envolver{n}, el amor de verdad llega solito cuando seas mayor. Ahora toca disfrutar de jugar y de tus amigos.','¡Ay, qué risa{n}! Mamá Noel dice que el amor no se pide por carta, que llega solito cuando toca. ¡Y para eso todavía falta muchísimo!']],
+ [/\b(dinero|millones?|euros|billetes|ser ric[oa]|una tarjeta de credito|oro)\b/,['¡Jo, jo, jo! En el Polo Norte no fabricamos dinero, solo juguetes y mucha ilusión.','Uy{n}, el dinero no crece en los árboles de Navidad. Pero los regalos hechos con cariño valen mucho más.']],
+ [/\b(paz|que no haya guerras|que todos sean felices|que nadie pase hambre|salud para todos|que todo el mundo|que mi familia este bien|que mi familia sea feliz|amor para todos)\b/,['¡Qué deseo tan bonito{n}! Ese lo guardo en el sitio más especial de mi corazón, y voy a echar muchísima magia para que se cumpla.','¡Ay, qué corazón tan grande tienes! Deseos así hacen que la magia de la Navidad brille más que nunca.']],
+ [/\b(un perro|un perrito|una perrita|un gato|un gatito|una gatita|un caballo|un poni|un pony|un conejito|un conejo|un hamster|una mascota|un cachorro|un animal de verdad)\b/,['¡Qué bonito{n}! Pero los animalitos de verdad no viajan en mi trineo, que pasan mucho frío. Tener una mascota es una decisión muy grande que se toma en familia, así que eso lo tenéis que hablar en casa.','¡Jo, jo, jo! Los animalitos de verdad necesitan muchos cuidados, y eso se decide en familia. Yo solo traigo los de peluche, que no pasan frío en el trineo.']],
+ [/\b(un hermanit[oa]|una hermanit[oa]|un hermano|una hermana|un bebe|una bebe)\b/,['¡Qué corazón tan grande tienes{n}! Pero eso no se fabrica en el taller de los elfos, es algo muy especial que solo deciden los papás y las mamás.','¡Jo, jo, jo! Un hermanito o una hermanita no cabe en mi saco. Eso es cosa de tu familia, no de mis elfos.']],
+ [/\b(que me apruebe|aprobar|sacar buenas notas|buenas notas|ser list[oa]|ser el mejor|ser la mejor)\b/,['¡Eso depende de ti{n}! Pero te mando un montón de magia para que estudies con ganas. ¡Seguro que lo consigues!','Las buenas notas no se fabrican en el taller, pero tú puedes conseguirlas con esfuerzo. ¡Yo confío en ti!']]
+];
 var DESEO_SIN_OBJETO=['Mmm, no sé si te he entendido bien. ¿Qué cosa te gustaría encontrar debajo del árbol?','Cuéntame un poquito más. ¿Qué regalo te haría más ilusión?','No lo he pillado del todo, ¡cosas de las barbas! ¿Qué te gustaría pedir?'];
 var FORMA_SORPRESA_FIN='No pasa nada, piénsalo con calma. Cuando se te ocurra algo, me lo cuentas. Mientras tanto, cuéntame otra cosa.';
 var FORMA_PORTARSE={
