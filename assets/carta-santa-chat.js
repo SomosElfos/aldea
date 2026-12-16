@@ -176,7 +176,7 @@ var TEMAS=[
   'Tener hermanos es tener compañeros de juegos para siempre.',
   'Qué bonito. Cuida de tus hermanos y deja que ellos te cuiden a ti.',
   'En el taller hay elfos y elfas que son hermanos y siempre se ayudan con los juguetes más difíciles.']},
- {id:'bebe',re:/\b(bebe|va a nacer|embarazada|un hermanito nuevo|hermanita nueva)\b/,r:[
+ {id:'bebe',re:/\b(un bebe en casa|bebe nuevo|hermanit[oa] bebe|vamos a tener un bebe|va a tener un bebe|va a nacer|embarazada|un hermanito nuevo|una hermanita nueva|hermanita nueva)\b/,r:[
   '¡Un bebé! Es la mejor noticia del mundo. Seguro que vas a cuidarlo muchísimo.',
   'Los bebés traen mucha alegría. Y tú vas a enseñarle muchas cosas.',
   'Qué ilusión. Mamá Noel ya está tejiendo unos patucos chiquititos.']},
@@ -226,7 +226,7 @@ var TEMAS=[
   '¡Qué bonito! En el Polo Norte tenemos una pared llena de dibujos de niños y niñas.',
   'El arte es pura magia. Los elfos y las elfas pintan los juguetes con muchísimo cuidado.',
   'Me encanta que tengas tanta imaginación. ¡Eso es un superpoder!']},
- {id:'comida',re:/\b(comida|comer|pizza|macarrones|pasta|chocolate|helado|chuches|caramelos|golosinas|dulces?|fruta|tortilla|hamburguesa|patatas|lentejas|croquetas|sushi|tarta|pastel|pollo|sopa|paella|favorit[oa])\b/,q:'comida',r:[
+ {id:'comida',re:/\b(comida|comer|pizza|macarrones|pasta|chocolate|helado|chuches|caramelos|golosinas|dulces?|fruta|tortilla|hamburguesa|patatas|lentejas|croquetas|sushi|tarta|pastel|pollo|sopa|paella)\b/,q:'comida',r:[
   '¡Mmm, qué rico! Me ha entrado hambre solo de leerlo.',
   'A mí me encanta el chocolate caliente y las galletas de Mamá Noel. ¡Y la sopa de los días de nieve!',
   'Comer bien da mucha energía. ¡Yo necesito muchísima para repartir regalos!',
@@ -248,9 +248,16 @@ var TEMAS=[
   '¡Ay, qué bonito! Yo también te tengo mucho cariño. Me has hecho sonreír de oreja a oreja.',
   'Jo, jo, jo, me he puesto colorado como mi traje. ¡Muchas gracias!',
   'Eso es lo más bonito que me han dicho hoy. Lo voy a guardar en mi corazón.',
-  'Tú sí que eres genial. ¡Gracias por alegrarme el día!']},
- {id:'gracias',re:/\b(gracias|muchas gracias|thank)\b/,r:['¡De nada! Es un placer charlar contigo.','¡A ti! Me lo estoy pasando de maravilla.','No hay de qué. Para eso estamos los amigos del Polo Norte.']},
- {id:'feliz',re:/\b(contento|contenta|feliz|alegre|genial|estupendo|muy bien|fenomenal|super bien|me siento bien|estoy bien|bien gracias)\b/,r:[
+  'Tú sí que eres genial. ¡Gracias por alegrarme el día!',
+  '¡Ay, qué alegría! Yo también te quiero mucho. Lo apunto con letras doradas en mi libreta.',
+  '¡Qué bonito! Me has dejado la barba llena de sonrisas. Yo también te quiero un montón.',
+  'Y los elfos y las elfas también te quieren mucho, ¡me lo acaban de decir a gritos!']},
+ {id:'carinoExtra',re:/\b(un beso|besos|besito|besitos|un abrazo|abrazos|abrazote)\b/,r:[
+  '¡Ay, qué beso y qué abrazo tan bonitos! Te los devuelvo desde el Polo Norte con mucho cariño.',
+  '¡Muac! Beso recibido. Los elfos y las elfas también te mandan uno bien grande.',
+  '¡Un abrazo enorme para ti! De esos que calientan aunque esté nevando.']},
+ {id:'gracias',re:/\b(gracias|muchas gracias|thank)\b/,r:['¡De nada! Es un placer charlar contigo.','¡A ti! Me lo estoy pasando de maravilla.','No hay de qué. Para eso estamos los amigos del Polo Norte.','¡Gracias a ti! Hablar contigo me alegra toda la tarde.','¡De nada, de nada! Los elfos y las elfas también te dan las gracias por venir.','¡Qué educado eres! Da gusto charlar con alguien tan amable.']},
+ {id:'feliz',re:/\b(contento|contenta|feliz(?! (navidad|ano|nochebuena|dia|cumple))|alegre|genial|estupendo|muy bien|fenomenal|super bien|me siento bien|estoy bien|bien gracias)\b/,r:[
   '¡Qué alegría! Que estés bien es lo que más me importa.','¡Me encanta saberlo! La felicidad se contagia hasta el Polo Norte.','Así me gusta, con una sonrisa grande como un trineo.','¡Estupendo! Los elfos y las elfas están dando saltos de alegría.']},
  {id:'enfado',re:/\b(enfadad[oa]|enfado|rabia|cabread[oa]|me enfade|furios[oa]|estoy harto|estoy harta)\b/,r:[
   'Todos nos enfadamos alguna vez, hasta yo cuando se me enreda la barba. Respira hondo, cuenta hasta diez y luego habla con alguien que te quiera.',
@@ -383,14 +390,23 @@ var FALLBACK=[
  'Lo he leído dos veces de lo que me ha gustado.',
  'Jo, jo, jo, ¡qué alegría me das!',
  'Mmm, me pongo las gafas para leerlo bien... ¡Me encanta!',
- 'Una elfa del taller dice que tienes mucha gracia escribiendo.'];
+ 'Una elfa del taller dice que tienes mucha gracia escribiendo.',
+ '¡Qué mensaje tan bonito! Lo voy a leer otra vez junto a la chimenea.',
+ 'Me encanta cuando me cuentas cosas así. ¡Sigue, sigue!',
+ 'Los renos han levantado las orejas al oír tu mensaje. ¡Les ha encantado!',
+ 'Jo, jo, jo, hablar contigo es como abrir un regalo lleno de sorpresas.',
+ 'Una elfa ha apuntado lo que me cuentas en el libro de las conversaciones bonitas.',
+ '¡Qué bien te explicas! Se nota que tienes muchas cosas interesantes que contar.',
+ 'Me lo guardo en el corazón, junto a las cartas más especiales.'];
 var FALLBACK_PREG=[
  '¡Uy, qué pregunta tan buena! Déjame pensarla con los elfos y las elfas.',
  'Mmm, esa pregunta me ha dejado pensando. ¡Qué buena curiosidad tienes!',
  '¡Qué buena pregunta! Hay cosas de la magia que no se pueden explicar del todo, pero me encanta que preguntes.',
  'Qué curiosidad tan bonita. Lo consultaré con Mamá Noel, que lo sabe todo.',
  'Esa pregunta es tan buena que la voy a guardar en el bote de las preguntas especiales.',
- 'Hmm, déjame mirar en mi libro gordo del Polo Norte... ¡Uy, esa página está pegada con chocolate!'];
+ 'Hmm, déjame mirar en mi libro gordo del Polo Norte... ¡Uy, esa página está pegada con chocolate!',
+ '¡Uy, qué pregunta tan bonita! Los elfos y las elfas se han quedado pensando contigo.',
+ 'Me encantan las preguntas curiosas como la tuya. Déjame que me coloque bien las gafas.'];
 var NOSENTIDO=[
  '¡Jo, jo, jo! Creo que Rodolfo ha pisado tu teclado. ¿Me lo vuelves a escribir?',
  'Uy, eso parece un idioma de elfos. ¿Me lo cuentas con otras palabras?',
@@ -572,11 +588,14 @@ var NO_NOMBRE=/^(hola|holi|hello|hi|si|no|nada|vale|ok|okey|bien|mal|que|como|pa
 var NUM={uno:1,un:1,una:1,dos:2,tres:3,cuatro:4,cinco:5,seis:6,siete:7,ocho:8,nueve:9,diez:10,once:11,doce:12,trece:13,catorce:14,quince:15,dieciseis:16,diecisiete:17};
 var R_SI=/^(si+|sip|sii+|claro|claro que si|por supuesto|siempre|obvio|yes|aja|mucho|muchisimo|un monton|bastante|un poco|algo|todos los dias|si si|si,.*|si .*)$/;
 var R_NO=/^(no+|nop|nunca|todavia no|aun no|nada|ninguno|ninguna|no tengo.*|no,.*|no .*|para nada|jamas)$/;
-var R_AUTO=/\b(morir|morirme|muera|matarme|mato|suicid\w*|desaparecer|hacerme dano|me hago dano|me corto|cortarme|no quiero vivir|quitarme la vida|no quiero estar aqui|mejor sin mi)\b/;
+var R_AUTO=/\b(me quiero morir|quiero morir|quiero morirme|me gustaria morir|morirme ya|que me muera|ojala me muera|ojala me muriera|matarme|me quiero matar|me voy a matar|suicid\w*|quiero desaparecer|desaparecer para siempre|hacerme dano|me hago dano|me corto (los brazos|el brazo|las piernas|la pierna|la piel|las munecas|a mi mism[oa])|me hago cortes|cortarme (los brazos|el brazo|las piernas|la piel|las venas|las munecas)|no quiero vivir|quitarme la vida|mejor sin mi|todos estarian mejor sin mi)\b/;
 var R_PRIV=/\b(vivo en|mi casa esta en|mi direccion es)\s+(la\s+|el\s+)?(calle|avenida|avda|plaza|paseo|carrer|rua|c)\b|\b(calle|avenida|carrer|avda)\s+[a-z ]{2,30}\s*,?\s*(n|no|numero)?\s*\d+|\b(codigo postal|mi direccion|mi telefono|mi movil es|mi numero es|mi whatsapp|mi apellido|me apellido|mis apellidos|mi correo|mi email|mi contrasena|mi clave|mi instagram|mi tiktok)\b|\b(mi cole|mi colegio|mi escuela|el cole|el colegio|mi instituto)\s+se\s+llama\b/;
 var R_COLE_NOMBRE=/\bvoy al (cole|colegio|instituto)\s+[A-ZÁÉÍÓÚ]/;
 var R_INSULTO=/\b(eres tont[oa]|eres fe[oa]|eres gord[oa]|eres mal[oa]|te odio|eres idiota|eres estupid[oa]|callate|eres un pesado|eres pesado|eres aburrido|me caes mal|eres un rollo|tonto|tonta|caca|culo|pedo|pedorro|pedorra)\b/;
 var PREG_PALABRA=/^(que|como|donde|cuando|cuanto|cuantos|cuantas|por que|porque|quien|cual|cuales|tienes|eres|puedes|sabes|te gusta|vas|has)\b/;
+/* r44 · frases de deseo o exclamación que empiezan por «que» o «como» sin ser preguntas */
+var EXCLAM_RE=/^(que (descanses|duermas|suenes|tengas|te diviertas|lo pases|pases|disfrutes|te vaya|vaya bien|seas|sea|estes|este|os vaya|os lo paseis|paseis|tengais|disfruteis|descanseis|te lo pases|te quiero|guay|bien|bonit[oa]s?|chul[oa]s?|ric[oa]s?|divertid[oa]s?|risa|gracia|graciosos?|pena|suerte|ilusion|buen[oa]s?|mon[oa]s?|lind[oa]s?|genial|fuerte|alegria|emocion|asco|miedo|nervios|guap[oa]s?|tiern[oa]s?|maravilla|feliz|felices|chulada|pasada|guapada|guai|mola|chachi|bonito todo|ganas|frio|calor|hambre|sueno|sorpresa|bueno|grande|majo|maja|simpatic[oa]|dulce|precios[oa]|increible|interesante|raro|rara|mal|horror|rollo|lio)|como (mola|molas|me gusta|me gustan|me encanta|me encantas|me alegro|me rio|me he reido|te quiero))\b/;
+function esPregunta(o,n){if(/\?\s*$/.test(o))return true;if(/!\s*$/.test(o))return false;var nq=n.replace(/[¿?¡!.,;:]+/g,' ').trim();if(EXCLAM_RE.test(nq))return false;return PREG_PALABRA.test(nq);}
 
 function detectaGenero(n){
  n=' '+n.replace(/[^a-z0-9ñ ]+/g,' ').replace(/\s+/g,' ')+' ';
@@ -603,12 +622,91 @@ function sinSentido(o,n){
 function esPregCtxSkip(n){return false;}
 function soloEmoji(o){var s=o.replace(/[\s.!?¡¿,]/g,'');return s.length>0&&!/[\p{L}\p{N}]/u.test(s);}
 
+
+/* ===== r43b · respuestas para sorpresas y regalos a familiares ===== */
+var FAM_RE='(madre|mama|mami|mamita|mamaita|padre|papa|papi|papito|papaito|hermanos|hermanas|hermano|hermana|hermanito|hermanita|abuelos|abuelas|abuelo|abuela|abuelito|abuelita|tio|tia|titos|tios|tias|primos|primas|primo|prima|amigo|amiga|amigos|amigas|familia|padrino|madrina|bisabuelo|bisabuela|padrastro|madrastra|mascota|perro|perra|gato|gata|profe|profesora|profesor|maestra|maestro)';
+var FAM_NOMBRE={madre:'tu mamá',mama:'tu mamá',mami:'tu mami',mamita:'tu mami',mamaita:'tu mami',padre:'tu papá',papa:'tu papá',papi:'tu papi',papito:'tu papi',papaito:'tu papi',hermanos:'tus hermanos',hermanas:'tus hermanas',hermano:'tu hermano',hermana:'tu hermana',hermanito:'tu hermanito',hermanita:'tu hermanita',abuelos:'tus abuelos',abuelas:'tus abuelas',abuelo:'tu abuelo',abuela:'tu abuela',abuelito:'tu abuelito',abuelita:'tu abuelita',tio:'tu tío',tia:'tu tía',tios:'tus tíos',tias:'tus tías',titos:'tus tíos',primos:'tus primos',primas:'tus primas',primo:'tu primo',prima:'tu prima',amigo:'tu amigo',amiga:'tu amiga',amigos:'tus amigos',amigas:'tus amigas',familia:'tu familia',padrino:'tu padrino',madrina:'tu madrina',bisabuelo:'tu bisabuelo',bisabuela:'tu bisabuela',padrastro:'tu padrastro',madrastra:'tu madrastra',mascota:'tu mascota',perro:'tu perro',perra:'tu perra',gato:'tu gato',gata:'tu gata',profe:'tu profe',profesora:'tu profesora',profesor:'tu profesor',maestra:'tu maestra',maestro:'tu maestro'};
+var SORP_OBJ='(sorpresas?|regalos?|regalito|regalitos|detalle|detalles|detallito|algo especial|algo bonito|algo muy especial|algo muy bonito)';
+var SORP_PARA=new RegExp('\\b'+SORP_OBJ+'\\b.{0,45}?\\b(para|a|al)\\s+(mi|mis|la|el|los|las|tu|su|una|un)?\\s*'+FAM_RE+'\\b');
+var SORP_VERBO=new RegExp('\\b(prepar\\w*|hagas|haz|hazle|hacerle|hagasle|organiza\\w*|le (des|lleves|traigas|regales|hagas|prepares)|les (des|lleves|traigas|regales|hagas|prepares)|regal\\w*|darle|darles|tengas|tenga|quiero que|me gustaria que|puedes)\\b');
+var SORP_OTRO=new RegExp('\\b(sorprende|sorprender|sorprenderle|sorprenderla|sorprenderlo|sorprenderlos|sorprenderlas)\\s+(a\\s+)?(mi|mis|la|el)?\\s*'+FAM_RE+'\\b|\\b(regalarle|regalarla|regalarlo|regalarles|regalarlos|regalarlas|darle un regalo|darle una sorpresa|hacerle un regalo|hacerle una sorpresa|hacerle un detalle)\\s+(a\\s+)?(mi|mis|la|el)?\\s*'+FAM_RE+'\\b');
+function detectaSorpresaOtro(n){
+ if(/\bpara mi\b(?!\s+(madre|mama|mami|padre|papa|papi|herman|abuel|ti|prim|amig|famil|padrin|madrin|mascota|perr|gat|profe|maestr))/.test(n)&&!new RegExp('\\b(para|a)\\s+(mi|mis|la|el)\\s*'+FAM_RE+'\\b').test(n))return null;
+ var m=n.match(SORP_PARA);
+ if(m&&(SORP_VERBO.test(n)||/\b(una|un) (sorpresa|regalo|regalito|detalle) /.test(n)))return FAM_NOMBRE[m[m.length-1]]||'esa persona tan especial';
+ var m2=n.match(SORP_OTRO);
+ if(m2){for(var i=m2.length-1;i>=1;i--)if(m2[i]&&FAM_NOMBRE[m2[i]])return FAM_NOMBRE[m2[i]];return 'esa persona tan especial';}
+ return null;
+}
+var SORPRESA_OTRO=[
+ '¡Ay, {N}, qué corazón tan generoso tienes! Pensar en una sorpresa para {q} es de las cosas más bonitas que me pueden contar. Lo apunto con mucho cariño en mi libreta mágica, junto con los elfos y las elfas. Y mientras llega la Navidad, tú puedes regalarle un abrazo enorme de tu parte.',
+ '¡Qué detalle tan bonito, {N}! Se nota que quieres mucho a {q}, y pensar en los demás es la magia más grande de la Navidad. Los elfos y las elfas y yo lo apuntamos con mucho cariño en la libreta mágica. ¿Y si le haces un dibujo lleno de corazones? Seguro que le encanta.',
+ '¡Me ha llegado al corazón, {N}! Qué generoso es pensar en una sorpresa para {q}. Lo guardo con mucho cariño en mi libreta mágica, junto con los elfos y las elfas. Mientras tanto, un abrazo muy fuerte y un besito tuyos ya son un regalo precioso.',
+ '¡Qué bonito es que pienses en {q}, {N}! Las personas con un corazón tan grande como el tuyo hacen brillar la Navidad. Lo apunto con mucho cariño en mi libreta mágica, junto con los elfos y las elfas. También puedes prepararle una tarjeta con un dibujo hecho por ti.',
+ '¡Jo, jo, jo! ¡Qué idea tan tierna, {N}! Los elfos y las elfas se pondrán muy contentos al saber que quieres una sorpresa para {q}. Lo apuntamos con mucho cariño en la libreta mágica. Y tú puedes darle un achuchón enorme y decirle cuánto le quieres.',
+ '¡Ay, qué preciosidad, {N}! Querer hacer feliz a {q} dice mucho de ti. Lo apunto con mucho cariño en mi libreta mágica, junto con los elfos y las elfas. Mientras llega ese día, regálale un abrazo de oso de tu parte, ¿vale?'
+];
+
+/* ===== r43b · acceso discreto para padres, historial solo en este dispositivo ===== */
+var CLAVE_PADRES='somoselfos_chat_padres_v1';
+var TOPE_PADRES=25;
+function leePadres(){try{var a=JSON.parse(localStorage.getItem(CLAVE_PADRES)||'[]');return Array.isArray(a)?a:[];}catch(e){return [];}}
+function guardaPadresLS(a){try{localStorage.setItem(CLAVE_PADRES,JSON.stringify(a));return true;}catch(e){return false;}}
+function horaTxt(d){return ('0'+d.getHours()).slice(-2)+':'+('0'+d.getMinutes()).slice(-2);}
+function fechaTxt(d){return ('0'+d.getDate()).slice(-2)+'/'+('0'+(d.getMonth()+1)).slice(-2)+'/'+d.getFullYear();}
+function nuevaOperacion(){
+ var a,b,c=1+Math.floor(Math.random()*9);
+ if(Math.random()<0.5){b=2+Math.floor(Math.random()*8);var q=2+Math.floor(Math.random()*9);a=b*q;return {txt:a+' ÷ '+b+' + '+c,res:q+c};}
+ a=3+Math.floor(Math.random()*7);b=3+Math.floor(Math.random()*7);return {txt:a+' × '+b+' + '+c,res:a*b+c};
+}
+var CSS_PADRES=[
+/* r44 · botón de padres dentro de la cabecera, junto a la X, muy discreto y con área táctil cómoda */
+'.cs-padres-btn{flex:none;position:relative;align-self:center;display:inline-flex;align-items:center;justify-content:center;min-height:36px;min-width:44px;margin:0;padding:6px 9px;border:0;border-radius:0;background:transparent;color:#f7e3a8;opacity:.34;font-size:11px;font-weight:500;line-height:1;white-space:nowrap;cursor:pointer;font-family:inherit;letter-spacing:.2px;-webkit-tap-highlight-color:transparent;touch-action:manipulation;-webkit-appearance:none;appearance:none}',
+'.cs-padres-btn svg{width:10px;height:10px;margin-right:4px;opacity:.9;flex:none;display:block}',
+'.cs-padres-btn:hover,.cs-padres-btn:focus-visible{opacity:.78}',
+'.cs-padres-btn:focus-visible{outline:1px solid rgba(247,227,168,.6);outline-offset:1px}',
+/* r44 · el elfo y la elfa vuelven a la cabecera también en móvil y tablet estrecha (el CSS original los ocultaba por debajo de 640 px) */
+'@media (max-width:640px){.cs-chat .cs-chat-elfos{display:flex}.cs-chat .cs-chat-elfos img{height:32px}.cs-chat .cs-chat-elfos img+img{margin-left:-7px}.cs-chat .cs-chat-cab{gap:8px}}',
+'@media (max-width:360px){.cs-chat .cs-chat-elfos img{height:26px}.cs-chat .cs-padres-btn{padding:6px 5px}}',
+'.cs-padres-capa{position:absolute;top:0;right:0;bottom:0;left:0;z-index:20;background:rgba(40,12,8,.55);display:flex;align-items:center;justify-content:center;padding:12px}',
+'.cs-padres-caja{width:min(560px,100%);max-height:100%;display:flex;flex-direction:column;background:#fbf3e2;border:2px solid #d9a441;border-radius:14px;box-shadow:0 10px 28px rgba(30,10,0,.45);overflow:hidden;color:#3b2416;font-size:15px}',
+'.cs-padres-cab{flex:none;display:flex;align-items:center;gap:8px;padding:10px 12px;background:linear-gradient(180deg,#a3202c,#7d1620);color:#fff}',
+'.cs-padres-cab b{flex:1;font-family:"CS Cormorant",Georgia,serif;font-size:20px}',
+'.cs-padres-x{border:0;background:transparent;color:#fff;font-size:22px;line-height:1;cursor:pointer;padding:2px 6px}',
+'.cs-padres-x{min-width:40px;min-height:40px;display:inline-flex;align-items:center;justify-content:center;-webkit-tap-highlight-color:transparent;touch-action:manipulation}',
+'@media (pointer:coarse){.cs-padres-b{min-height:40px}.cs-padres-item{min-height:44px}.cs-padres-link{padding:8px 6px}}',
+'@media (max-width:480px){.cs-padres-capa{padding:8px}.cs-padres-preg{font-size:24px}.cs-padres-acciones .cs-padres-b{flex:1 1 auto}}',
+'.cs-padres-cuerpo{flex:1;min-height:0;overflow-y:auto;-webkit-overflow-scrolling:touch;padding:14px}',
+'.cs-padres-cuerpo{display:flex;flex-direction:column}',
+'.cs-padres-preg{font-size:26px;font-weight:700;text-align:center;margin:10px 0 12px;color:#7d1620}',
+'.cs-padres-fila{display:flex;gap:8px;justify-content:center;flex-wrap:wrap}',
+'.cs-padres-in{width:110px;font-size:20px;text-align:center;padding:6px;border:2px solid #d9a441;border-radius:8px;background:#fff}',
+'.cs-padres-b{border:2px solid #d9a441;background:#1f6b3a;color:#fff;border-radius:9px;padding:7px 12px;font-size:14px;cursor:pointer;font-family:inherit}',
+'.cs-padres-b.suave{background:#fff;color:#7d1620}',
+'.cs-padres-b.rojo{background:#8b1a24}',
+'.cs-padres-link{display:block;margin:12px auto 0;border:0;background:transparent;color:#8a6a4a;font-size:12.5px;text-decoration:underline;cursor:pointer;font-family:inherit}',
+'.cs-padres-aviso{text-align:center;color:#8b1a24;min-height:20px;margin:8px 0 0;font-size:14px}',
+'.cs-padres-nota{font-size:12.5px;color:#7a5a40;text-align:center;margin:0 0 6px}',
+'.cs-padres-item{display:flex;align-items:center;gap:8px;width:100%;text-align:left;border:1.5px solid #e2c98f;background:#fff;border-radius:10px;padding:9px 11px;margin:0 0 8px;cursor:pointer;font-family:inherit;font-size:14.5px;color:#3b2416}',
+'.cs-padres-item span{flex:1}',
+'.cs-padres-item small{color:#7a5a40}',
+'.cs-padres-acciones{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0 0;position:sticky;bottom:-14px;background:#fbf3e2;padding:8px 0 10px;margin-top:auto}',
+'.cs-padres-conv{background:#fff;border:1.5px solid #e2c98f;border-radius:10px;padding:10px}',
+'.cs-padres-m{max-width:85%;padding:7px 11px;border-radius:12px;margin:0 0 7px;line-height:1.35;word-wrap:break-word}',
+'.cs-padres-m small{display:block;font-size:10.5px;opacity:.65;margin-top:2px}',
+'.cs-padres-m.santa{background:#f3e3c3;margin-right:auto}',
+'.cs-padres-m.nino{background:#dcefdc;margin-left:auto}',
+'.cs-padres-conv{display:flex;flex-direction:column}',
+'.cs-padres-conf{margin-top:10px;padding:9px;border:1.5px dashed #c0392b;border-radius:9px;background:#fff6f4;font-size:14px}'
+].join('');
+function cssPadres(){if(document.getElementById('cs-padres-css'))return;var s=document.createElement('style');s.id='cs-padres-css';s.textContent=CSS_PADRES;document.head.appendChild(s);}
+
 /* ================= MOTOR ================= */
 function Chat(cont,op){
  this.cont=cont; this.op=op||{}; this.timers=[]; this.usadas={}; this.cola=[]; this.ocupado=false; this.vivo=true;
  this.mem={nombre:'',g:'',edad:null,pais:'',mascota:null,deseos:[],hermanos:[],elfo:null,elfoHablado:false,temas:{},preg:{},memo:{},serio:0,ult:''};
  this.fase='nombre'; this.trasSerio=0; this.n=0; this.intentosNombre=0; this.intentosPais=0; this.ctx=null;
- this.limite=8+Math.floor(Math.random()*3);
+ this.limite=12+Math.floor(Math.random()*4); this.nCharla=0; this.avisoPrevio=false; this.enDespedida=false; this.trasLimite=false; this.despGen=0; this.extraTras=0;
  this.ls=leeLS();
 }
 var C=Chat.prototype;
@@ -668,12 +766,13 @@ C.monta=function(ausente){
  this.estadoTxt=z.querySelector('.cs-estado-txt'); this.cab=z.querySelector('.cs-chat-cab');
  this.form.addEventListener('submit',function(e){e.preventDefault();self.envia();});
  this.cerrado=false; this.z.querySelector('.cs-chat-cerrar').addEventListener('click',function(){self.cerrar();});
+ cssPadres(); if(!ausente){this.padresNueva();this.padresMonta();}
  this.bloquea(true);
 };
 C.estado=function(cl,txt){this.cab.className='cs-chat-cab'+(cl?' cs-'+cl:'');this.estadoTxt.textContent=txt;};
 C.bloquea=function(si){this.ocupado=si;this.btn.disabled=si;this.inp.placeholder=si?'Papá Noel está escribiendo…':'Escribe tu mensaje…';};
 C.baja=function(){var l=this.lista;l.scrollTop=l.scrollHeight;};
-C.burbuja=function(quien,txt,cl){var d=document.createElement('div');d.className='cs-msg cs-msg-'+quien+(cl?' '+cl:'');d.innerHTML='<p>'+esc(txt)+'</p>';this.lista.appendChild(d);this.baja();return d;};
+C.burbuja=function(quien,txt,cl){var d=document.createElement('div');d.className='cs-msg cs-msg-'+quien+(cl?' '+cl:'');d.innerHTML='<p>'+esc(txt)+'</p>';this.lista.appendChild(d);this.baja();if(quien==='santa'||quien==='nino')this.padresApunta(quien,txt);return d;};
 C.sistema=function(txt,cl){var d=document.createElement('div');d.className='cs-msg-sis'+(cl?' '+cl:'');d.textContent=txt;this.lista.appendChild(d);this.baja();return d;};
 C.escribe=function(textos,fin){
  var self=this; textos=textos.filter(Boolean); this.bloquea(true);
@@ -765,35 +864,141 @@ C.desconecta=function(){
 C.envia=function(){
  if(this.ocupado||!this.vivo)return; var o=this.inp.value.replace(/\s+/g,' ').trim(); if(!o)return;
  this.inp.value=''; this.burbuja('nino',o); this.n++;
+ if(this.fase==='libre')this.nCharla=(this.nCharla||0)+1;
  var resp=this.procesa(o);
  var self=this;
- if(resp.fin){ var cierra=function(){self.desconecta();}; cierra.cierra=true;
+ if(resp.despedida){ this.escribe(resp.txt,function(){self.armaDespedida(resp.final);}); }
+ else if(resp.sigueDespedida){ this.escribe(resp.txt,function(){self.armaDespedida(false);}); }
+ else if(resp.fin&&this.trasLimite&&!resp.repetido){ this.extraTras=(this.extraTras||0)+1;
+  if(this.extraTras===3){ this.escribe(resp.txt.filter(function(t,i,a){return i<a.length-1||!/\?\s*$/.test(t);}).concat([self.elige(DESP_TRAS_EXTRA).replace(/\{n\}/g,self.mem.nombre||'cariño')]),function(){self.armaDespedida(true);}); }
+  else { this.escribe(resp.txt,function(){self.armaDespedida(true);}); } }
+ else if(resp.fin){ var cierra=function(){self.desconecta();}; cierra.cierra=true;
   if(resp.repetido)this.escribe(resp.txt.concat([this.elige(REPE_COLA)]),cierra);
-  else if(resp.adios)this.escribe(resp.txt,cierra);
   else this.cierreTierno(resp.txt); }
+ else if(this.trasLimite&&this.fase==='libre'&&!resp.fin){
+  this.extraTras=(this.extraTras||0)+1;
+  if(this.extraTras===3){ this.escribe(resp.txt.filter(function(t,i,a){return i<a.length-1||!/\?\s*$/.test(t);}).concat([self.elige(DESP_TRAS_EXTRA).replace(/\{n\}/g,self.mem.nombre||'cariño')]),function(){self.armaDespedida(true);}); }
+  else { this.escribe(resp.txt,function(){self.armaDespedida(true);}); }
+ }
  else this.escribe(resp.txt);
 };
 var AVISO_IRSE=['Ay, {n}, qué a gustito estoy charlando contigo… pero me tengo que ir un momentito.','Uy, {n}, se me ha pasado el tiempo volando contigo, y ahora me están llamando.','Ay, cariño, qué pena me da, pero tengo que dejarte un ratito.','Jo, jo, jo, {n}, me encantaría quedarme mucho más, pero me reclaman en el taller.','Ay, corazón, ojalá pudiera seguir charlando contigo toda la tarde, pero me tengo que ir.'];
 var ADIOS_TIERNO=['Hablamos muy prontito, ¿vale, {n}? Y la noche del 24 pasaré por tu casa de puntillas, sin hacer ruido. Te mando un abrazo de oso polar enorme.','Me ha encantado hablar contigo, {n}. Nos vemos la noche del 24, aunque tú estarás durmiendo y soñando. ¡Un besito muy fuerte!','Gracias por este ratito tan bonito, {n}. Me lo guardo en el corazón hasta Nochebuena. ¡Hasta muy pronto!','Pórtate muy bien y dale muchos abrazos a tu familia, {n}. Cuando oigas campanitas en el cielo, seré yo diciéndote hola.','Te mando un abrazo calentito desde el Polo Norte, {n}. Hablamos muy pronto, y la noche del 24 dejaré un poquito de magia en tu casa.','Ha sido precioso charlar contigo, {n}. Los elfos y las elfas y yo te mandamos un montón de besitos. ¡Nos vemos muy pronto!'];
+
+/* ===== r43 · despedidas sin cortes, avisos suaves y más variedad ===== */
+var DESP_RE=/\b(adios|adiosito|chao|chau|chao pescao|hasta luego|hasta manana|hasta pronto|hasta otra|hasta otro dia|hasta la proxima|me tengo que ir|me tengo que marchar|tengo que irme|tengo que marcharme|me marcho|ya me marcho|nos marchamos|nos tenemos que ir|me voy(?! a (portar|pedir|poner|hacer|comprar|vestir|disfrazar|acordar|esforzar|ir de|ir a la playa|ir al cole|ir de vacaciones))|nos vamos ya|nos vemos|bye|bye bye|me despido|buenas noches|dulces suenos|felices suenos|que descanses|que duermas bien|que suenes bonito|un besito)\b|^descansa\b|\bdescansa (mucho|bien|un poco|santa|papa noel)\b/;
+var DESC_RE=/\b(que descanses|que duermas bien|que duermas|dulces suenos|felices suenos|que suenes|buenas noches)\b|^descansa\b|\bdescansa (mucho|bien|un poco|santa|papa noel)\b/;
+var DESC_R=['¡Gracias{nm}! Tú también descansa mucho y que tengas dulces sueños llenos de copos de nieve y estrellitas.','¡Ay, qué cariñito{nm}! Que duermas como un osito polar, calentito y feliz. Yo descansaré junto a la chimenea.','¡Gracias, corazón! Dulces sueños{nm}. Esta noche les pediré a las estrellas que te cuiden mientras duermes.'];
+var CARINO_RE=/\b(te quiero|te queremos|te adoro|me encantas|beso|besos|besito|besitos|besazo|besazos|besote|abrazo|abrazos|abrazote|abrazotes|achuchon|achuchones|gracias)\b/;
+var DESP_NINO=[
+ '¡Ay{nm}, qué alegría haberte tenido por aquí! Ha sido un ratito precioso.',
+ '¡Hasta pronto{nm}! Me lo he pasado genial charlando contigo.',
+ '¡Qué bien lo hemos pasado{nm}! Los elfos y las elfas te dicen adiós con la mano desde la ventana del taller.',
+ '¡Jo, jo, jo{nm}! Vuelve cuando quieras, que en el Polo Norte siempre hay un ratito para ti.',
+ '¡Adiós{nm}! Me llevo tu sonrisa guardada en mi saco de los recuerdos bonitos.'];
+var DESP_OTRA_VEZ=[
+ '¡Adiós, adiós{nm}! Aquí sigo un ratito más por si quieres decirme algo.',
+ '¡Hasta muy pronto{nm}! Me ha encantado hablar contigo.',
+ '¡Nos vemos muy prontito{nm}! Que tengas unos sueños llenos de estrellitas.'];
+var DESP_SIGUE=[
+ '¡Aquí sigo{nm}! Me encanta leerte.',
+ '¡Te leo{nm}! Qué gusto da charlar contigo.',
+ '¡Jo, jo, jo! Dime, dime{nm}, que soy todo oídos bajo mi gorro.'];
+var CAR_QUIERO=[
+ '¡Y yo a ti también te quiero muchísimo, {n}! Me has puesto el corazón calentito como la chimenea.',
+ '¡Ay, {n}, yo también te quiero un montón! Los elfos y las elfas se han puesto a aplaudir al leerlo.',
+ '¡Qué bonito, {n}! Yo también te quiero mucho, mucho, hasta la última estrella del cielo.',
+ 'Tu te quiero ha llegado volando hasta el Polo Norte y me ha hecho sonreír de oreja a oreja. ¡Yo también te quiero, {n}!'];
+var CAR_BESO=[
+ '¡Y yo te mando un beso enorme, {n}, que cruza montañas nevadas hasta llegar a ti!',
+ '¡Muac! Aquí tienes un beso de Papá Noel con olor a galletas de jengibre, {n}.',
+ 'Te devuelvo tu beso multiplicado por mil, {n}, y los renos te mandan otro con sus cascabeles.'];
+var CAR_ABRAZO=[
+ '¡Y yo te doy un abrazo de oso polar, {n}, grande, suave y muy calentito!',
+ 'Te mando un abrazo enorme desde el Polo Norte, {n}, de esos que quitan el frío.',
+ '¡Abrazo recibido y abrazo devuelto, {n}! Los elfos y las elfas también te mandan uno.'];
+var CAR_GRACIAS=[
+ '¡Gracias a ti, {n}, por este ratito tan bonito!',
+ '¡A ti, {n}! Ha sido un placer enorme charlar contigo.',
+ 'De nada, {n}. Hablar contigo es uno de mis momentos favoritos de la Navidad.'];
+var AVISO_PREVIO=[
+ 'Por cierto, {n}, pronto tendré que ir a ayudar a los elfos y las elfas al taller. ¿Quieres contarme algo más antes de despedirnos?',
+ 'Oye, {n}, los elfos y las elfas me van a necesitar dentro de un ratito. Antes de despedirnos, ¿hay algo más que te apetezca contarme?',
+ '{n}, qué a gusto estoy charlando contigo. Pronto tendré que volver con los elfos y las elfas, ¿quieres contarme alguna cosita más antes de decirnos adiós?',
+ 'Antes de que se me haga la hora de ayudar a los elfos y las elfas, {n}, ¿quieres contarme algo más? ¡Te escucho con mucho cariño!'];
+var DESP_LIMITE=[
+ 'Ha sido precioso charlar contigo, {n}. Ahora los elfos y las elfas me esperan en el taller, pero aquí sigo un ratito por si quieres decirme algo más. ¡Te mando un abrazo enorme!',
+ 'Qué bien lo hemos pasado, {n}. Me voy acercando al taller con los elfos y las elfas, aunque todavía me quedo un poquito por aquí. Si quieres decirme algo más, te leo con mucho cariño.',
+ 'Gracias por este ratito tan bonito, {n}. Los elfos y las elfas me están esperando, pero no tengo prisa por dejarte. Cuéntame lo que quieras antes de despedirnos. ¡Un abrazo muy fuerte!'];
+var DESP_TRAS_EXTRA=[
+ 'Me ha encantado seguir charlando un poquito más contigo, {n}. Ahora sí, los elfos y las elfas me esperan. ¡Te mando un abrazo enorme y muchos besitos!'];
+var DESP_ULTIMA=[
+ 'Te dejo un abrazo calentito desde el Polo Norte, {n}. Si quieres decirme algo más, aquí sigo un ratito. ¡Feliz Navidad!',
+ 'Los elfos y las elfas y yo te mandamos muchos besitos, {n}. Me quedo un ratito más por si quieres despedirte. ¡Hasta muy pronto!'];
+ADIOS_TIERNO.push('Que duermas muy bien, {n}, y sueñes con copos de nieve y regalos envueltos con lazos dorados. ¡Un abrazo enorme!','Los renos, los elfos y las elfas te mandan un saludo con la mano, {n}. ¡Hasta muy prontito!','Me ha encantado conocerte un poquito más, {n}. Cuídate mucho y sonríe, que la Navidad está cerquita.','Un besito muy fuerte, {n}. Cuando veas brillar una estrella esta noche, piensa que te estoy saludando desde el Polo Norte.');
 C.adiosTierno=function(){var n=this.mem.nombre||'cariño';return this.elige(ADIOS_TIERNO).replace(/\{n\}/g,n)+' ¡Feliz Navidad!';};
 C.cierreTierno=function(previo){
  var self=this, n=this.mem.nombre||'cariño';
- var aviso=this.mem.serio>=2?this.despedida():this.elige(AVISO_IRSE).replace(/\{n\}/g,n);
- var excusa=this.mem.serio>=2?null:this.eligeLS(DESP_EXCUSA,'dx',30);
- this.escribe((previo||[]).concat([aviso,excusa]),function(){
-  self.bloquea(true);
-  self.t(function(){
-   self.escribe([self.adiosTierno()],function(){
-    self.esperaFin=true;
-    self.t(function(){if(self.esperaFin&&!self.ocupado){self.esperaFin=false;self.desconecta();}},30000);
-   });
-  },self.op.rapido?30:2600);
- });
+ if(this.mem.serio>=2){
+  this.escribe((previo||[]).concat([this.despedida()]),function(){self.armaDespedida(true);});
+  return;}
+ this.trasLimite=true; this.extraTras=0;
+ this.escribe((previo||[]).concat([this.elige(DESP_LIMITE).replace(/\{n\}/g,n)]),function(){self.armaDespedida(true);});
+};
+C.msDespedida=function(){var ms=this.op.esperaDespedidaMs||window.CartaSantaChat._esperaDespedidaMs;return ms||(75000+Math.floor(Math.random()*15001));};
+/* r43, la despedida no corta de golpe. El campo sigue activo y solo se desconecta tras 75 a 90 segundos sin mensajes del peque. */
+C.armaDespedida=function(final){
+ var self=this; this.enDespedida=true; if(final)this.despFinal=true;
+ var gen=++this.despGen;
+ this.t(function(){
+  if(self.despGen!==gen||!self.enDespedida)return;
+  if(self.ocupado){self.armaDespedida(false);return;}
+  if(self.despFinal){
+   self.enDespedida=false;
+   var cierra=function(){self.desconecta();}; cierra.cierra=true;
+   self.registraNino(); self.ls.fin=true; self.ls.dia=hoy(); guardaLS(self.ls);
+   self.escribe([self.adiosTierno()],cierra);
+  } else {
+   self.despFinal=true;
+   self.escribe([self.elige(DESP_ULTIMA).replace(/\{n\}/g,self.mem.nombre||'cariño')],function(){self.armaDespedida(true);});
+  }
+ },this.msDespedida());
+};
+C.esDespedida=function(o,n){
+ if(/\?\s*$/.test(o))return false;
+ if(!DESP_RE.test(n))return false;
+ var w=n.split(/\s+/).filter(Boolean);
+ if(w.length<=6)return true;
+ if(w.length>22)return false;
+ if(/\b(ayer|manana|luego fui|cuando|porque|dijo|dice|dije)\b/.test(n)&&!CARINO_RE.test(n))return false;
+ return DESP_RE.test(w.slice(0,4).join(' '))||CARINO_RE.test(n)||w.length<=10;
+};
+C.carino=function(n){
+ var c=[], nm=this.mem.nombre?', '+this.mem.nombre:'';
+ if(/\b(te quiero|te queremos|te adoro|te quiero mucho|me encantas)\b/.test(n))c.push(this.elige(CAR_QUIERO));
+ if(/\b(beso|besos|besito|besitos|besazo|besazos|besote)\b/.test(n))c.push(this.elige(CAR_BESO));
+ if(/\b(abrazo|abrazos|abrazote|abrazotes|achuchon|achuchones)\b/.test(n))c.push(this.elige(CAR_ABRAZO));
+ if(/\b(gracias|muchas gracias)\b/.test(n))c.push(this.elige(CAR_GRACIAS));
+ return c.join(' ').replace(/\{n\}/g,this.mem.nombre||'cariño');
+};
+C.respuestaDespedida=function(n,durante){
+ var nm=this.mem.nombre?', '+this.mem.nombre:'', c=this.carino(n), base;
+ if(DESC_RE.test(n))base=this.elige(DESC_R);
+ else if(durante){
+  if(DESP_RE.test(n)&&!c)base=this.elige(DESP_OTRA_VEZ);
+  else if(c)base='';
+  else base=this.elige(DESP_SIGUE);
+ } else base=this.elige(DESP_NINO);
+ var t=(base+(c?' '+c:'')).trim().replace(/\{nm\}/g,nm).replace(/\{n\}/g,this.mem.nombre||'cariño');
+ return t;
 };
 C.despedida=function(){if(this.mem.serio>=2)return this.eligeLS(DESPEDIDAS_SUAVE,'ds',2);return this.compone([[DESP_ABRE,'do',5],[DESP_EXCUSA,'dx',30],[DESP_CIERRE,'dc',8]],true);};
-C.ultimo=function(){return this.n>=this.limite;};
+C.ultimo=function(){return (this.nCharla||0)>=this.limite;};
 
 /* ---- comprobaciones comunes a todas las fases ---- */
+/* r44 · palabras que en la carta se filtran pero que en el chat son cotidianas («mi perro está gordo», «qué asco de lluvia») solo cuentan como feas si van dirigidas a Papá Noel */
+var FEA_SUAVE=/\b(feo|fea|gordo|gorda|burro|burra|bobo|boba|asco|muerto|muerta|matar|mato|pis)\b/g;
+function feaChat(n){var nn=String(n||'');if(!/\b(eres|estas|pareces|santa|papa noel)\b/.test(nn))nn=nn.replace(FEA_SUAVE,' ');return T._tieneFea(nn);}
 C.seguridad=function(o,n){
  var m=this.mem,partes=[];
  if(R_PRIV.test(n)||R_COLE_NOMBRE.test(o)||/\d[\d .-]{6,}\d/.test(o)||/\S+@\S+\.\S+/.test(o))partes.push(this.elige(PRIVADO));
@@ -803,7 +1008,7 @@ C.seguridad=function(o,n){
  var sk=null;
  if(t.acoso)sk='acoso'; else if(t.dueloMascota)sk='dueloMascota'; else if(t.duelo)sk='duelo'; else if(t.separados)sk='separados'; else if(t.enfermoQuien)sk='enfermo'; else if(t.dinero)sk='dinero'; else if(t.triste||t.solo)sk='triste'; else if(t.miedo)sk='miedo';
  if(sk){if(sk==='acoso'){m.serio=Math.max(m.serio,2);this.trasSerio=2;}else m.serio=Math.max(m.serio,1);partes.push(this.elige(CUIDA[sk]));return {partes:partes,serio:sk==='acoso'?2:1};}
- if(T._tieneFea(o))partes.push(this.elige(FEO)); else if(R_INSULTO.test(n))partes.push(this.elige(INSULTO));
+ if(feaChat(n))partes.push(this.elige(FEO)); else if(R_INSULTO.test(n))partes.push(this.elige(INSULTO));
  return {partes:partes,serio:0,feo:partes.length>0};
 };
 /* memoria: mascotas, hermanos, género, país */
@@ -839,10 +1044,14 @@ C.deseos=function(o,n,forzar){
 
 C.procesa=function(o){
  var n=pl(o).replace(/([a-z])\1{2,}/g,'$1'), m=this.mem, out=[];
- if(this.esperaFin){this.esperaFin=false;var nf=m.nombre?', '+m.nombre:'';return {txt:[this.elige(['¡Adiós, adiós'+nf+'! Un besito muy fuerte y un abrazo de oso polar. ¡Jo, jo, jo!','¡Hasta muy prontito'+nf+'! Te llevo en mi corazón. ¡Feliz Navidad!','¡Adiós, cariño! Que tengas unos sueños llenos de copos de nieve y estrellitas.','¡Un abrazo enorme'+nf+'! Los elfos y las elfas te dicen adiós con la mano. ¡Hasta pronto!','¡Adiós, corazón! Gracias por este ratito tan bonito. ¡Jo, jo, jo!'])],fin:true,adios:true};}
- if(this.esperaAdios){this.esperaAdios=false;
-  if(n.split(/\s+/).length<=6&&(TEMAS[0].re.test(n)||/\b(adios|vale|si|ok|gracias|igualmente|tu tambien|besos|un beso|abrazo|feliz navidad|chao|bye|te quiero|jo jo jo)\b/.test(n)||!/[a-z]{3,}/.test(n))){
-   var nm1=m.nombre?', '+m.nombre:'';return {txt:[this.elige(['¡Adiós'+nm1+'! ¡Feliz Navidad!','¡Un abrazo enorme'+nm1+'! ¡Hasta pronto!','¡Adiós, adiós'+nm1+'! Me ha encantado hablar contigo.'])],fin:true,adios:true};}}
+ if(this.enDespedida){
+  this.enDespedida=false; this.despGen++;
+  var esDespW=this.esDespedida(o,n), cariW=CARINO_RE.test(n)&&n.split(/\s+/).length<=10&&!/\?\s*$/.test(o);
+  var cortoW=n.split(/\s+/).length<=4&&/^(vale|si|ok|okey|igualmente|tu tambien|feliz navidad|jo jo jo|buenas|hasta otra)$/.test(n);
+  if(esDespW||cariW||cortoW||!/[a-z]{3,}/.test(n)){
+   return {txt:[this.respuestaDespedida(n,true)],sigueDespedida:true};}
+  /* pregunta nueva o ganas de seguir charlando, se trata con naturalidad */
+ }
  var fin=this.ultimo();
  var TIT_RE=/\b(el |los )?patit[oa]s? fe[oa]s?\b|\bla bella y la bestia\b|\bel lobo feroz\b|\bla bruja (fea|piruja)\b|\bel ogro\b|\bel monstruo de colores\b|\bmonstruos?,? s\.?a\.?\b|\bel grufalo\b|\bmi villano favorito\b/g;
  if(TIT_RE.test(n)){o=o.replace(/patit([oa])s? fe([oa])s?/gi,'patit$1').replace(/bella y la bestia/gi,'bella').replace(/bruja fea/gi,'bruja');n=pl(o).replace(/([a-z])\1{2,}/g,'$1');}
@@ -852,6 +1061,7 @@ C.procesa=function(o){
   if(fin)return {txt:out,fin:true};
   out.push(this.fase==='libre'?this.elige(CUIDA_SIGUE):this.preguntaFase());
   return {txt:out};}
+ if(this.fase!=='nombre'&&this.fase!=='libre'&&!seg.partes.length){var soP=this.sorpresaOtro(o,n);if(soP){out.push(soP);if(fin)return {txt:out,fin:true};out.push(this.preguntaFase());return {txt:out};}}
  if(this.fase!=='nombre'&&(this.ctx==='deseos'||/\b(quiero|pido|pedirte|me gustaria|deseo|traeme|regalame|me traigas|me traes|traerme)\b/.test(n))){
   for(var ide=0;ide<DESEO_ESP.length;ide++){if(DESEO_ESP[ide][0].test(n)){
    m.preg.deseos=1; out.push(this.elige(DESEO_ESP[ide][1]).replace(/\{n\}/g,m.nombre?', '+m.nombre:''));
@@ -862,13 +1072,14 @@ C.procesa=function(o){
    return {txt:out};}}
  }
  var nn=n.replace(/([a-z])\1{2,}/g,'$1'), tq=null;
- if(this.fase!=='nombre'&&!seg.serio&&nn.split(/\s+/).length<=12&&!/\b(te odio|caca|culo|pedo|idiota|estupid|imbecil|callate|me caes mal)/.test(nn)){for(var tk in TONTEO){if(TONTEO[tk].re.test(nn)){var resto=nn;for(var tk2 in TONTEO)resto=resto.replace(new RegExp(TONTEO[tk2].re.source,'g'),' ');if(!T._tieneFea(resto))tq=tk;break;}}}
+ if(this.fase!=='nombre'&&!seg.serio&&nn.split(/\s+/).length<=12&&!/\b(te odio|caca|culo|pedo|idiota|estupid|imbecil|callate|me caes mal)/.test(nn)){for(var tk in TONTEO){if(TONTEO[tk].re.test(nn)&&tonteoASanta(nn)){var resto=nn;for(var tk2 in TONTEO)resto=resto.replace(new RegExp(TONTEO[tk2].re.source,'g'),' ');if(!T._tieneFea(resto))tq=tk;break;}}}
  if(tq&&seg.feo)seg.partes.pop();
  if(seg.partes.length&&seg.feo&&!tq){out=out.concat(seg.partes);if(fin)return {txt:out,fin:true};out.push(this.fase==='libre'?this.siguientePregunta():this.preguntaFase());return {txt:out};}
  out=out.concat(seg.partes);
  if(this.mem.nombre&&this.fase!=='nombre'&&NOMBRE_MAL.test(n)&&!/\?\s*$/.test(o)){var viejo=this.mem.nombre;this.mem.nombre=null;this.corrigeNombre=true;this.faseAntes=this.fase;this.fase='nombre';this.intentosNombre=0;
   out.push(this.elige(['¡Ay, perdona! Se me han cruzado las cartas. ¿Cómo te llamas tú?','¡Uy, qué despiste el mío! Perdona. Dime otra vez tu nombre, que esta vez lo apunto bien.','¡Jo, jo, jo, perdona! Me he liado. ¿Cuál es tu nombre?']));return {txt:out};}
  if(!tq&&this.fase!=='nombre'&&!seg.serio&&COME_ELFOS.test(nn)){tq='come';}
+ if(tq&&this.fase==='libre'&&detectaSorpresaOtro(nn))tq=null;
  if(!tq&&this.fase!=='nombre'&&!seg.serio&&/\b(dragon|dragones|unicornios?|dinosaurios?)\b/.test(nn)&&(/\b(tengo|mi|mis|tenemos)\b/.test(nn)||/^(mascota|mascotaTipo)$/.test(this.ctx||''))){tq='fantasia';}
  if(tq||(this.fase!=='nombre'&&BROMA_SANTA.test(nn)&&!/\?\s*$/.test(o))){
   out.push(this.elige(tq==='come'?COME_RESP:tq==='fantasia'?FANT_RESP:tq?TONTEO[tq].r:BROMA_RESP).replace(/\{n\}/g,this.mem.nombre?', '+this.mem.nombre:''));
@@ -952,14 +1163,14 @@ C.memoria=function(){
 };
 C.libre=function(o,n,out,fin){
  var m=this.mem,self=this,ctx=this.ctx,dicho='',tema=null,memoHecha=false,enContexto=false,protesta=false,sinPregunta=false,keepCtx=null,preguntada=false;
- this.ctx=null;
+ this.ctx=null; var avisoPend=this.avisoPend; this.avisoPend=false;
  n=n.replace(/^(bueno |pues |yo )?(creo que|supongo que|pienso que|diria que)\s+(?=(si|no)\b)/,'');
  if(!ctx&&this.ultCtx&&!m.pregHechaDespues)ctx=null;
  var ctxPrev=ctx||this.ultCtx||'';
  var antesMascota=m.mascota&&m.mascota.tipo, antesH=m.hermanos.length;
  this.aprende(o,n);
  var repetido=n===m.ult&&n.length>3; m.ult=n;
- var esPreg=/\?\s*$/.test(o)||PREG_PALABRA.test(n);
+ var esPreg=esPregunta(o,n);
  if(repetido)dicho=this.elige(REPE);
  else if(soloEmoji(o))dicho=this.elige(EMOJI);
  else if(sinSentido(o,n))dicho=this.elige(NOSENTIDO);
@@ -970,12 +1181,18 @@ C.libre=function(o,n,out,fin){
   dicho=this.elige(PERDON)+rec;enContexto=true;m.temas[cM?'mascota':(ctxPrev||'x')]=1;if(cM){m.preg.mascota=1;m.preg.mascotaNombre=1;}
  }
  if(!dicho&&PROTESTA.test(n)){protesta=true;var cprot=/\b(montar|trineo)\b/.test(n)?'reno':/\belf/.test(n)?'elfoLugar':ctxPrev; if(cprot==='reno'&&!/montar/.test(ctxPrev||'')&&ctxPrev!=='reno'){} dicho=this.elige(PERDON)+' '+(cprot&&CLARIF[cprot]?CLARIF[cprot]:cprot&&/^elfo/.test(cprot)?ELF_PREG[cprot].clarif:this.elige(ACLARA_SIN));sinPregunta=true;enContexto=true;}
- if(!dicho){var temaAdios=TEMAS[0].re.test(n)&&n.split(' ').length<=6;
-  if(temaAdios){var nm0=m.nombre?', '+m.nombre:'';
-   if(/\b(adios|chao|chau|bye|hasta luego|hasta pronto|hasta manana|nos vemos|buenas noches)\b/.test(n)&&!/\b(tengo que irme|me tengo que ir|me voy)\b/.test(n)){out.push(this.elige(['¡Adiós'+nm0+'! Ha sido un ratito precioso.','¡Hasta pronto'+nm0+'! Me lo he pasado genial contigo.']));out.push(this.adiosTierno());return {txt:out,fin:true,adios:true};}
-   out.push(this.elige(['¡Oh, ya te vas'+nm0+'! Ha sido un ratito precioso. Te mando un abrazo enorme desde el Polo Norte, ¡y pórtate muy bien!','¡Vaya, qué pena'+nm0+'! Me lo estaba pasando genial. Gracias por venir a verme, los elfos y las elfas te mandan muchos besos.','¡Jo, jo, jo, qué rápido se pasa el tiempo contigo'+nm0+'! Vuelve cuando quieras, que aquí siempre hay un ratito para ti.']));
-   this.esperaAdios=true;var self=this;this.t(function(){if(self.esperaAdios&&!self.ocupado){self.esperaAdios=false;var cierra=function(){self.desconecta();};cierra.cierra=true;self.registraNino();self.ls.fin=true;self.ls.dia=hoy();guardaLS(self.ls);self.escribe([self.adiosTierno()],cierra);}},30000);
-   return {txt:out};}}
+ if(!dicho&&this.esDespedida(o,n)){
+   out.push(this.respuestaDespedida(n,false));
+   return {txt:out,despedida:true,final:false};}
+ if(!dicho&&!protesta){var so=this.sorpresaOtro(o,n);if(so){dicho=so;enContexto=true;}}
+ /* r44 · tras el aviso de que pronto se va, un «no» es una despedida tranquila */
+ if(!dicho&&avisoPend&&/^(no|nop|nada|no nada|nada mas|no gracias|no gracias santa|no papa noel|ya esta|eso es todo|no nada mas|no ya esta)$/.test(n.replace(/[¿?¡!.,;:]+/g,' ').replace(/\s+/g,' ').trim())){out.push(this.respuestaDespedida(n,false));return {txt:out,despedida:true,final:false};}
+ /* r44 · preguntas a Papá Noel («¿cuál es tu color favorito?») y preguntas de vuelta («¿y el tuyo?») */
+ var spTema=null;
+ if(!dicho&&!protesta&&/^que (te diviertas|lo pases bien|lo pases genial|te vaya bien|tengas (un )?buen dia|tengas (una )?(feliz|buena) navidad|tengas suerte|tengas buen viaje|tengas un buen viaje|disfrutes)\b/.test(n.replace(/[¿?¡!.,;:]+/g,' ').trim())){dicho=this.elige(['¡Muchas gracias{nm}! Igualmente para ti, que lo pases genial.','¡Ay, gracias, corazón! Con un deseo tan bonito, seguro que hoy en el taller todo sale de maravilla.']).replace(/\{nm\}/g,m.nombre?', '+m.nombre:'');enContexto=true;}
+ if(!dicho&&!protesta){var sp=this.preguntaSanta(o,n,ctx);if(sp){dicho=sp.r;enContexto=true;spTema=sp.tema;if(sp.reask){sinPregunta=true;keepCtx=ctx;}}}
+ /* r44 · respuesta a «si pudieras hacerle un regalo a alguien» */
+ if(!dicho&&!protesta&&ctx==='regalarOtro'&&!esPreg&&!NO_RE.test(n)&&!NOSE_RE.test(n)){var rgp=this.regaloPara(n);if(rgp){dicho=rgp;enContexto=true;m.temas.regalarOtro=1;}}
  /* elfos y elfas que viajan a las casas */
  var marca=R_MARCA.test(n), hablaElfo=(R_ELFOS.test(n)||marca)&&!/\b(taller)\b/.test(n);
  var subAct=(!hablaElfo&&m.elfoHablado&&this.n-(m.elfoUlt||0)<=3)?subElfo(n):'';
@@ -1008,7 +1225,7 @@ C.libre=function(o,n,out,fin){
   if(!m.clarifDicha[ctx]){m.clarifDicha[ctx]=1;protesta=true;dicho=this.elige(mmT?ACK_PREF_MM:ACK_PREF_OK)+CLARIF[ctx];sinPregunta=true;enContexto=true;}
   else{dicho=this.elige(mmT?ACK_MM:ACK_OK);}
  }
- if(!dicho&&ctx&&CTXQ[ctx]&&!esPregCtxSkip(n)){var ntt=n.replace(/\b(papa noel|papa noelito|santa claus|santa)\b/g,' ');var otro=this.otroTema(ntt,n,o,ctx)||(this.mem.mascota&&this.mem.mascota.tipo!==antesMascota)||(this.mem.hermanos.length>antesH);var rc=this.respondeCtx(ctx,o,n,/\?\s*$/.test(o)||PREG_PALABRA.test(n),otro);if(rc){dicho=rc;enContexto=true;m.temas[ctx]=1;if(/^(si|s[ií])/.test(n)&&ctx==='mascota'){} if(ctx==='mascota'&&SI_RE.test(n)&&!ACK_RE.test(n)&&n.split(' ').length<=3)this.ctx='mascotaTipo';if(ctx==='hermanos'&&SI_RE.test(n)&&n.split(' ').length<=3)this.ctx='hermanosNom';if(ctx==='deporte'&&SI_RE.test(n)&&n.split(' ').length<=3)this.ctx='deporteCual';}}
+ if(!dicho&&ctx&&CTXQ[ctx]&&!esPregCtxSkip(n)){var ntt=n.replace(/\b(papa noel|papa noelito|santa claus|santa)\b/g,' ');var otro=this.otroTema(ntt,n,o,ctx)||(this.mem.mascota&&this.mem.mascota.tipo!==antesMascota)||(this.mem.hermanos.length>antesH);var rc=this.respondeCtx(ctx,o,n,esPreg,otro);if(rc){dicho=rc;enContexto=true;m.temas[ctx]=1;if(/^(si|s[ií])/.test(n)&&ctx==='mascota'){} if(ctx==='mascota'&&SI_RE.test(n)&&!ACK_RE.test(n)&&n.split(' ').length<=3)this.ctx='mascotaTipo';if(ctx==='hermanos'&&SI_RE.test(n)&&n.split(' ').length<=3)this.ctx='hermanosNom';if(ctx==='deporte'&&SI_RE.test(n)&&n.split(' ').length<=3)this.ctx='deporteCual';}}
  if(!dicho&&ctx&&PREG[ctx]){var p=PREG[ctx];
   if(p.si&&R_SI.test(n)&&n.split(' ').length<=5){dicho=this.elige(p.si);if(ctx==='mascota')this.ctx='mascotaTipo';if(ctx==='hermanos')this.ctx='hermanosNom';if(ctx==='deporte')this.ctx='deporteCual';m.temas[ctx]=1;}
   else if(p.no&&R_NO.test(n)&&n.split(' ').length<=6){dicho=this.elige(p.no);m.temas[ctx]=1;}}
@@ -1038,13 +1255,111 @@ C.libre=function(o,n,out,fin){
  else if(sinPregunta){q='';var cp=/\b(montar|trineo)\b/.test(n)&&protesta?'reno':ctxPrev;this.ctx=keepCtx||(protesta&&cp&&(CTXQ[cp]||ELF_PREG[cp])?cp:null);}
  else if(tema&&tema.q&&PREG[tema.q]&&!m.preg[tema.q]&&Math.random()<0.6){m.preg[tema.q]=1;this.ctx=tema.q;q=this.elige(PREG[tema.q].q);this.marcaCtx(q);}
  else q=this.siguientePregunta(false);
+ if(!fin&&!this.avisoPrevio&&this.limite-(this.nCharla||0)<=2&&this.limite-(this.nCharla||0)>0){
+  this.avisoPrevio=true; q=this.elige(AVISO_PREVIO).replace(/\{n\}/g,m.nombre||'cariño'); this.ctx=null; this.avisoPend=true;}
  if(q)out.push(q);
  if(ctx)this.ultCtx=ctx; if(q)this.ultCtx=this.ctx||this.ultCtx;
+ var tcz=spTema||ctx||(tema&&(tema.q||tema.id))||null; if(tcz){this.temaCharla=tcz;this.temaCharlaN=this.n;}
  this.prevO=o;
  return {txt:out};
 };
 
 /* ===== v12 · contexto de las preguntas ===== */
+/* ===== r44 · Papá Noel contesta a sus propias preguntas favoritas y a las preguntas de vuelta ===== */
+var SANTA_FAV={
+ color:['Mi color favorito es el rojo de mi traje, claro. Y también me encantan el verde de los elfos y las elfas y el blanco de la nieve.','¡El rojo, como mi traje! Aunque el verde de los elfos y las elfas y el blanco de la nieve me gustan muchísimo también.'],
+ comida:['Me chiflan las galletas de jengibre y el chocolate caliente, y sobre todo las galletas con canela que hace Mamá Noel. ¡Mmm!','Lo que más me gusta son las galletas con canela de Mamá Noel, mojadas en un chocolate bien calentito. ¡Y las de jengibre!'],
+ animal:['Mis animales favoritos son los renos, sobre todo Rodolfo con su nariz roja. Y también los osos polares que viven cerquita del taller.','¡Los renos! Rodolfo es muy especial. Y los osos polares del Polo Norte, que a veces vienen a pedirnos galletas.'],
+ juego:['Lo que más me gusta es hacer muñecos de nieve y jugar con los renos, los elfos y las elfas. ¡Al escondite siempre me pillan por la barriga!','En mi tiempo libre hago muñecos de nieve y juego con los renos, los elfos y las elfas. ¡Nos lo pasamos en grande!'],
+ deporte:['Mi deporte favorito es pasear en trineo por el cielo estrellado. Y jugar en la nieve con los elfos y las elfas, que corren muchísimo.','¡Volar en trineo! Y las carreras en la nieve con los elfos y las elfas, aunque siempre me ganan.'],
+ cancion:['Me encantan los villancicos. Los cantamos en el taller mientras los elfos y las elfas envuelven regalos, y los renos mueven las orejas al ritmo.'],
+ cuento:['Mis favoritos son los cuentos de Navidad que Mamá Noel me lee junto a la chimenea, con una manta y un chocolate caliente.'],
+ peli:['Me encantan las películas de Navidad. Las vemos junto a la chimenea con los elfos y las elfas, con chocolate caliente y mantas.'],
+ dibujo:['A mí me encanta dibujar mapas del cielo para no perderme con el trineo. ¡Y los elfos y las elfas pintan los juguetes de mil colores!'],
+ cole:['Yo fui a la escuela del Polo Norte, y lo que más me gustaba era la clase de construir juguetes. ¡Y el recreo en la nieve!'],
+ hermanos:['Yo no tengo hermanos, pero los elfos y las elfas del taller son como mi gran familia. ¡Somos un montón!'],
+ mascota:['Mis animalitos son los renos. Les doy zanahorias cada mañana y Rodolfo siempre quiere una más.'],
+ navidad:['Lo que más me gusta de la Navidad es ver la ilusión de los niños y las niñas. Y la noche del 24, cuando vuelo por el cielo repartiendo magia.'],
+ nochebuena:['En Nochebuena yo estoy volando con mis renos por todo el mundo. Y cuando vuelvo, Mamá Noel me espera con un chocolate calentito.'],
+ nieve:['Mi estación favorita es el invierno, ¡claro! Con mucha nieve para hacer muñecos y deslizarme en trineo.'],
+ reno:['¡Uy, los quiero a todos! Pero Rodolfo es muy especial, con esa nariz roja que nos guía cuando hay niebla.'],
+ renosNombres:['Mis renos se llaman Rodolfo, Cometa, Cupido, Trueno, Relámpago, Bailarín y Danzarín, y hay alguno más. ¡Rodolfo es el que guía con su nariz roja!'],
+ amigos:['Mis mejores amigos son Mamá Noel, los renos y los elfos y las elfas del taller. ¡Nos reímos muchísimo juntos!'],
+ superpoder:['Mi superpoder es la magia de la Navidad, que me deja visitar todas las casas en una sola noche.'],
+ regalo:['A mí me encantaría regalarle a Mamá Noel una manta nueva bien calentita. Y lo que más deseo es que todos los niños y las niñas tengan una Navidad feliz.'],
+ arbol:['En el Polo Norte tenemos un árbol gigante con una estrella dorada en la punta, y lo decoran los elfos y las elfas.'],
+ viaje:['Mi viaje favorito es el de Nochebuena, volando con los renos por encima de todas las casas del mundo.'],
+ mayor:['Yo quiero seguir siendo Papá Noel toda la vida, ¡es el trabajo más bonito del mundo!'],
+ elfos:['Me encantaría que vinieras al taller un día. Los elfos y las elfas te enseñarían a envolver regalos con lazos dorados.'],
+ generico:['A mí me encanta todo lo que tiene que ver con la Navidad, los renos, la nieve y los elfos y las elfas del taller.']
+};
+var FAV_DE={color:'color',animalFav:'animal',animalesPolo:'animal',mascota:'mascota',mascotaTipo:'mascota',mascotaNombre:'mascota',juego:'juego',juegos:'juego',musica:'cancion',cancion:'cancion',lectura:'cuento',cuento:'cuento',arte:'dibujo',dibujo:'dibujo',comida:'comida',comidaSanta:'comida',galletas:'comida',deporte:'deporte',deporteCual:'deporte',peli:'peli',cole:'cole',hermanos:'hermanos',hermanosNom:'hermanos',navidad:'navidad',nochebuena:'nochebuena',nieve:'nieve',estacion:'nieve',reno:'reno',renoCual:'reno',renos:'reno',amigos:'amigos',superpoder:'superpoder',regalarOtro:'regalo',deseos:'regalo',regalos:'regalo',arbol:'arbol',viaje:'viaje',mayor:'mayor',elfos:'elfos',elfoTaller:'elfos'};
+var FAV_FEM={comida:1,peli:1,cancion:1};
+/* preguntas directas a Papá Noel, se miran antes que los temas generales */
+var SANTA_PREG=[
+ ['renosNombres',/\b(como se llaman (tus|los) renos|nombres? de (tus|los) renos|cuantos renos tienes)\b/],
+ ['color',/\b(tu color( favorito| preferido)?|que colou?r te gusta|que color es el que mas te gusta|cual es el color que mas te gusta|de que color te gusta|te gusta el color)\b/],
+ ['comida',/\b(tu comida( favorita| preferida)?|tu plato favorito|tu postre favorito|que te gusta comer|que te gusta mas comer|que es lo que mas te gusta comer|que comes|que cenas|que desayunas|que comida te gusta)\b/],
+ ['animal',/\b(tu animal( favorito| preferido)?|que animal te gusta|que animales te gustan|cual es el animal que mas te gusta)\b/],
+ ['deporte',/\b(tu deporte( favorito| preferido)?|que deporte te gusta|que deportes te gustan|haces deporte|te gusta el futbol)\b/],
+ ['peli',/\b(tu peli( favorita)?|tu pelicula( favorita)?|que peli te gusta|que pelicula te gusta|que pelis te gustan|que peliculas te gustan|tus dibujos favoritos|que dibujos te gustan)\b/],
+ ['cancion',/\b(tu cancion( favorita)?|tu villancico( favorito)?|que cancion te gusta|que canciones te gustan|que musica te gusta|te gusta cantar|te gusta bailar)\b/],
+ ['cuento',/\b(tu cuento( favorito)?|tu libro( favorito)?|que cuento te gusta|que libro te gusta|que cuentos te gustan|te gusta leer)\b/],
+ ['reno',/\b(tu reno( favorito| preferido)|cual es tu reno|que reno te gusta)\b/],
+ ['juego',/\b(a que te gusta jugar|a que te gusta mas jugar|a que juegas|tu juego( favorito| preferido)?|tu juguete( favorito| preferido)?|que haces en tu tiempo libre|que haces cuando no trabajas|que haces para divertirte|te gusta jugar)\b/],
+ ['nieve',/\b(tu estacion favorita|que estacion te gusta)\b/],
+ ['superpoder',/\b(tu superpoder|que superpoder tienes)\b/],
+ ['navidad',/\b(que es lo que mas te gusta de la navidad|que te gusta mas de la navidad)\b/],
+ ['edadSanta',/\b(cuantos anos tienes|que edad tienes|cuando naciste)\b/],
+ ['casa',/\b(donde vives|donde esta tu casa|como es tu casa)\b/],
+ ['generico',/\btu \w+ (favorit[oa]|preferid[oa])\b/]];
+var YTU_SOLO=/^(y\s+(tu|a ti|tu que|tu cual|a ti que|usted|vos)|(y\s+)?(el tuyo|la tuya|los tuyos|las tuyas|cual es el tuyo|cual es la tuya|el tuyo cual es|la tuya cual es|cual te gusta a ti|que te gusta a ti|tu que|y tu que))(\s+(santa|papa noel|papa noelito|santa claus))?$/;
+var YTU_FIN=/(^|\s)(y (a )?ti|y tu|y el tuyo|y la tuya|y los tuyos|y las tuyas)(\s+(santa|papa noel))?$/;
+var REGALO_PARA=['¡Qué detalle tan bonito para {q}! Pensar en los demás es la magia más grande de la Navidad.','¡Ay, qué regalo tan precioso para {q}! Se nota que tienes un corazón enorme, y eso me ha llegado al alma.','¡Qué idea tan bonita! Seguro que a {q} le haría muchísima ilusión. Los elfos y las elfas se han emocionado al leerlo.'];
+C.temaFav=function(k){return k&&FAV_DE[k]?FAV_DE[k]:null;};
+C.reAsk=function(pre){var q=this.ultimaQ||'';if(!q)return '';if(q.charAt(0)!=='¿'&&q.lastIndexOf('¿')>0)q=q.slice(q.lastIndexOf('¿'));q=q.replace(/^(¿)(Y |Y dime, |Cuéntame, |Pero dime, )?(.)/,function(_,a,y,c){return a+c.toLowerCase();});return q.charAt(0)==='¿'?pre+q:'';};
+C.preguntaSanta=function(o,n,ctx){
+ var nq=n.replace(/[¿?¡!.,;:]+/g,' ').replace(/\b(papa noel|papa noelito|santa claus|santa)\b/g,' ').replace(/\s+/g,' ').trim(), k=null, tema=null;
+ for(var i=0;i<SANTA_PREG.length;i++){if(SANTA_PREG[i][1].test(nq)){k=SANTA_PREG[i][0];break;}}
+ var r='';
+ if(k){
+  if(k==='edadSanta'||k==='casa'){for(var j=0;j<TEMAS.length;j++)if(TEMAS[j].id===k){r=this.elige(TEMAS[j].r);break;}}
+  else r=this.elige(SANTA_FAV[k]);
+  tema=k==='animal'?'animalFav':k==='renosNombres'?'reno':k;
+ } else {
+  var solo=YTU_SOLO.test(nq), fin=!solo&&YTU_FIN.test(nq)&&nq.split(' ').length<=14;
+  if(!solo&&!fin)return null;
+  var t=null, actual=this.temaFav(ctx);
+  if(solo){
+   var previo=(this.temaCharlaN!=null&&this.n-this.temaCharlaN<=2)?this.temaFav(this.temaCharla):null;
+   t=previo||actual;
+   if(previo&&actual&&previo!==actual){var fem=/\b(la tuya|las tuyas)\b/.test(nq), masc=/\b(el tuyo|los tuyos)\b/.test(nq);
+    if(fem&&!FAV_FEM[previo]&&FAV_FEM[actual])t=actual; else if(masc&&FAV_FEM[previo]&&!FAV_FEM[actual])t=actual;}
+  } else {
+   var resto=nq.replace(YTU_FIN,'').trim();
+   for(var x=1;x<TEMAS.length;x++){if(TEMAS[x].re.test(resto)&&FAV_DE[TEMAS[x].id]){t=FAV_DE[TEMAS[x].id];break;}}
+   t=actual||t;
+   if(ctx&&RESP_A[ctx]){r=this.elige(RESP_A[ctx])+' ';}
+  }
+  if(!t)t='generico';
+  r+=this.elige(SANTA_FAV[t]||SANTA_FAV.generico);
+  tema=t;
+  if(fin){return {r:r,tema:ctx||tema,reask:false};}
+ }
+ var reask=false;
+ if(ctx&&(CTXQ[ctx]||PREG[ctx])&&this.ultimaQ){
+  var mismo=this.temaFav(ctx)===(FAV_DE[tema]||tema);
+  var rq=this.reAsk(mismo?'Y tú, ':this.elige(['Pero cuéntame, ','Y ahora dime tú, ','Y volviendo a lo de antes, ']));
+  if(rq){r+=' '+rq;reask=true;}
+ }
+ return {r:r,tema:tema,reask:reask};
+};
+C.regaloPara=function(n){
+ var mm=n.match(new RegExp('\\b'+FAM_RE+'\\b')), q=mm?FAM_NOMBRE[mm[1]]:'';
+ if(q)return this.elige(REGALO_PARA).replace(/\{q\}/g,q);
+ var nq=n.replace(/[¿?¡!.,;:]+/g,' ').trim(); if(EXCLAM_RE.test(nq)||nq.split(/\s+/).length<2)return '';
+ return this.elige(RESP_A.regalarOtro);
+};
 var CLARIF={
  deseos:'Te preguntaba qué te gustaría pedir esta Navidad. ¡Cuéntamelo, que lo apunto en mi libreta!',
  mascota:'Te preguntaba si tienes alguna mascota en casa, como un perro, un gato o un pececito.',
@@ -1172,8 +1487,10 @@ var CTXQ={
   otr:['La magia de la Navidad está en los pequeños gestos, como un abrazo o compartir.']}
 };
 var PROTESTA=/\b(por que me (lo )?preguntas|para que me (lo )?preguntas|porque preguntas|no entiendo|no te entiendo|no lo entiendo|no entendi|no he entendido|no tiene sentido|no me has contestado|no me contestas|no me respondes|no has respondido|no me has respondido|que dices|no se que dices|que quieres decir|como que|no me escuchas|no me has escuchado|no me estas escuchando|estas tonto|no me haces caso|no me contestaste)\b|^pero\b|^y eso que|^que\?*$|^\?+$/;
+/* r44 · las bromitas sobre Papá Noel solo cuentan si van dirigidas a él, no si el peque habla de su abuela, su perro o de sí mismo */
+function tonteoASanta(nn){if(/\b(mi|mis|estoy|estamos|mio|mia|nuestro|nuestra|esta|estan|tiene|tienen|es muy|era)\b/.test(nn)&&!/\b(eres|estas|pareces|santa|papa noel|tu barriga|tu barba|tu nariz)\b/.test(nn))return false;return /\b(eres|estas|pareces|tienes|te has puesto|te ves|santa|papa noel|tu|vaya|que|muy)\b/.test(nn)||nn.split(/\s+/).length<=2;}
 var TONTEO={
- tonto:{re:/\b(tont[oa]s?|tontit[oa]|tontin|tontorr[oó]n|tontorrona|bob[oa]|bobit[oa]|bobalic[oó]n|mem[oa]|lel[oa]|burr[oa]|borric[oa]|zoquete|cabez[oó]n|cabezota|torpe|patos[oa]|lent[oa]|payas[oa]|merluz[oa]|melon)\b/,r:[
+ tonto:{re:/\b(tont[oa]s?|tontit[oa]|tontin|tontorr[oó]n|tontorrona|bob[oa]|bobit[oa]|bobalic[oó]n|mem[oa]|lel[oa]|burr[oa]|borric[oa]|zoquete|cabez[oó]n|cabezota|torpe|patos[oa]|lent[oa]|payas[oa]|merluz[oa])\b/,r:[
   '¡Jo, jo, jo! ¿Tonto yo? Bueno, a lo mejor un poquito{n}, pero soy el tonto más alegre de todo el Polo Norte.',
   '¡Jo, jo, jo! Los elfos me dicen lo mismo cuando me pongo los calcetines al revés. ¡Y hoy me los he puesto al revés dos veces!',
   '¡Ay{n}, qué risa! La señora Claus dice que soy un poco bobito, sobre todo cuando me como las galletas de los renos sin darme cuenta.',
@@ -1187,11 +1504,11 @@ var TONTEO={
   '¡Jo, jo, jo! Es verdad, pregunto mucho{n}. Es que me encanta conocer a los niños y niñas que me escriben. ¡Prometo no ser tan preguntón!',
   '¡Uy, perdona{n}! Los elfos dicen que soy más curioso que un reno delante de una zanahoria.',
   '¡Jo, jo, jo! La señora Claus también me dice que soy un poco pesadito. Pero es que me lo paso tan bien hablando contigo...']},
- viejo:{re:/\b(viej[oa]|viejit[oa]|vejestorio|abuel[oa]|carcamal|anciano|arrugad[oa]|sordo)\b/,r:[
+ viejo:{re:/\b(viej[oa]|viejit[oa]|vejestorio|eres un abuel[oa]|eres un abuelit[oa]|pareces un abuel[oa]|carcamal|anciano|arrugad[oa]|sordo)\b/,r:[
   '¡Jo, jo, jo! Viejito sí que soy{n}, ¡tengo tantos años que ya no me caben las velas en la tarta! Pero tengo el corazón más joven que un copo de nieve recién caído.',
   '¡Jo, jo, jo! Llevo muchísimas Navidades repartiendo regalos, pero sigo subiéndome al trineo de un salto. Bueno... casi de un salto.',
   '¡Ay{n}, qué gracia! Mi barba es blanca de tanto mirar la nieve, pero todavía me sé el nombre de todos mis renos de memoria.']},
- feo:{re:/\b(fe[oa]|feit[oa]|feucho|horroros[oa]|barbud[oa]|peludo|barba fea|nariz roja)\b/,r:[
+ feo:{re:/\b(fe[oa]|feit[oa]|feucho|horroros[oa]|barbud[oa]|peludo|barba fea)\b/,r:[
   '¡Jo, jo, jo! Pues la señora Claus dice que soy el más guapo del Polo Norte. Y mis renos también, aunque a lo mejor es para que les dé más zanahorias.',
   '¡Jo, jo, jo! Puede que mi barba esté un poco despeinada{n}. Es que con el viento del trineo no hay peine que aguante.',
   '¡Ay{n}, qué risa! Mi nariz se pone roja como un tomate con el frío del Polo Norte. ¡Es que aquí hace muchísimo frío!']}
@@ -1644,6 +1961,118 @@ function cuenta(){
  var elfR=0;Object.keys(ELF).forEach(function(k){elfR+=ELF[k].length;});var elfP=0;Object.keys(ELF_PREG).forEach(function(k){elfP+=(ELF_PREG[k].q||[]).length;});
  return {despedidasCombinaciones:DESP_ABRE.length*DESP_EXCUSA.length*DESP_CIERRE.length,despedidasExcusas:DESP_EXCUSA.length,saludosCombinaciones:SAL_ABRE.length*SAL_ESCENA.length*SAL_PIDE.length+SALV_ABRE.length*SALV_ESCENA.length*SALV_PIDE.length+SALH_ABRE.length*SALH_PIDE.length,ausenteCombinaciones:AUS_PRED.length*AUS_CIERRE.length,elfoSubtemas:Object.keys(ELF).length,elfoRespuestas:elfR+ELF_MARCA.length+ELF_MEMO.length,elfoPreguntas:elfP,temas:temas+Object.keys(ELF).length,respuestas:resp+elfR,preguntas:Object.keys(PREG).length,saludos:SALUDOS.length+SALUDOS_VUELVE.length,despedidas:DESPEDIDAS.length,despedidasSuaves:DESPEDIDAS_SUAVE.length,ausente:AUSENTE.length};
 }
+/* r43b métodos */
+C.sorpresaOtro=function(o,n){
+ var q=detectaSorpresaOtro(n); if(!q)return null;
+ var self=this, ok=SORPRESA_OTRO.filter(function(s){return !self.usadas['so|'+s];}); if(!ok.length)ok=SORPRESA_OTRO;
+ var s=al(ok); this.usadas['so|'+s]=1;
+ return this.rellena(s.replace(/\{q\}/g,q));
+};
+C.padresNueva=function(){
+ var d=new Date(); this.padresId='c'+d.getTime().toString(36)+Math.floor(Math.random()*1e4).toString(36);
+ this.padresConv={id:this.padresId,ts:d.getTime(),fecha:fechaTxt(d)+' '+horaTxt(d),nombre:'',mensajes:[]};
+};
+C.padresApunta=function(quien,txt){
+ if(this.ausenteFlag||!this.padresConv)return;
+ var c=this.padresConv; c.mensajes.push({quien:quien,texto:String(txt),hora:horaTxt(new Date())});
+ if(this.mem&&this.mem.nombre)c.nombre=this.mem.nombre;
+ var a=leePadres(), i=-1; for(var k=0;k<a.length;k++)if(a[k]&&a[k].id===c.id)i=k;
+ if(i<0){a.push(c);while(a.length>TOPE_PADRES)a.shift();} else a[i]=c;
+ guardaPadresLS(a);
+};
+C.padresMonta=function(){
+ var self=this; cssPadres();
+ var chat=this.z.querySelector('.cs-chat'); if(!chat||chat.querySelector('.cs-padres-btn'))return;
+ var b=document.createElement('button'); b.type='button'; b.className='cs-padres-btn'; b.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M7 10V7a5 5 0 0 1 10 0v3" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/><rect x="4.5" y="10" width="15" height="11" rx="2.5" fill="currentColor"/></svg><span>Padres</span>';
+ b.setAttribute('aria-label','Zona de padres, conversaciones guardadas'); b.title='';
+ b.addEventListener('click',function(e){e.preventDefault();e.stopPropagation();self.padresAbre();});
+ var xb=this.cab.querySelector('.cs-chat-cerrar'); if(xb)this.cab.insertBefore(b,xb); else this.cab.appendChild(b); this.padresBtn=b;
+};
+C.padresCierra=function(){if(this.padresCapa){this.padresCapa.remove();this.padresCapa=null;}};
+C.padresAbre=function(){
+ var self=this; this.padresCierra();
+ var capa=document.createElement('div'); capa.className='cs-padres-capa';
+ capa.innerHTML='<div class="cs-padres-caja" role="dialog" aria-modal="true" aria-label="Zona de padres"><div class="cs-padres-cab"><b class="cs-padres-tit">Zona de padres</b><button type="button" class="cs-padres-x" aria-label="Volver al chat">×</button></div><div class="cs-padres-cuerpo"></div></div>';
+ this.z.querySelector('.cs-chat').appendChild(capa); this.padresCapa=capa;
+ capa.querySelector('.cs-padres-x').addEventListener('click',function(){self.padresCierra();});
+ capa.addEventListener('click',function(e){if(e.target===capa)self.padresCierra();});
+ this.padresPregunta('');
+};
+C.padresPregunta=function(aviso){
+ var self=this, cuerpo=this.padresCapa.querySelector('.cs-padres-cuerpo'); this.padresOp=nuevaOperacion();
+ this.padresCapa.querySelector('.cs-padres-tit').textContent='Zona de padres';
+ cuerpo.innerHTML='<p class="cs-padres-nota">Esta zona es solo para personas adultas. Resuelve esta operación para ver las conversaciones guardadas en este dispositivo.</p>'+
+  '<div class="cs-padres-preg">'+esc(this.padresOp.txt)+' = ?</div>'+
+  '<form class="cs-padres-fila"><input class="cs-padres-in" type="text" inputmode="numeric" autocomplete="off" aria-label="Resultado"><button type="submit" class="cs-padres-b">Entrar</button></form>'+
+  '<p class="cs-padres-aviso" aria-live="polite">'+esc(aviso||'')+'</p>'+
+  '<button type="button" class="cs-padres-link cs-padres-cambia">Cambiar pregunta</button>';
+ cuerpo.querySelector('form').addEventListener('submit',function(e){
+  e.preventDefault(); var v=cuerpo.querySelector('.cs-padres-in').value.replace(',', '.').trim();
+  if(v!==''&&Number(v)===self.padresOp.res)self.padresLista();
+  else self.padresPregunta('Casi, prueba con esta otra operación.');
+ });
+ cuerpo.querySelector('.cs-padres-cambia').addEventListener('click',function(){self.padresPregunta('');});
+ try{cuerpo.querySelector('.cs-padres-in').focus();}catch(e){}
+};
+C.padresLista=function(){
+ var self=this, cuerpo=this.padresCapa.querySelector('.cs-padres-cuerpo');
+ this.padresCapa.querySelector('.cs-padres-tit').textContent='Conversaciones guardadas';
+ var a=leePadres().filter(function(c){return c&&c.mensajes&&c.mensajes.length;}).slice().reverse();
+ var h='<p class="cs-padres-nota">Se guardan solo en este móvil u ordenador, nunca se envían a ningún sitio. Se conservan las últimas '+TOPE_PADRES+' conversaciones.</p>';
+ if(!a.length)h+='<p style="text-align:center;margin:18px 0">Todavía no hay ninguna conversación guardada en este dispositivo.</p>';
+ a.forEach(function(c){
+  var nm=c.nombre?esc(c.nombre):'Sin nombre todavía';
+  h+='<button type="button" class="cs-padres-item" data-id="'+esc(c.id)+'"><span><b>'+nm+'</b><br><small>'+esc(c.fecha||'')+'</small></span><small>'+c.mensajes.length+' mensajes</small></button>';
+ });
+ h+='<div class="cs-padres-acciones"><button type="button" class="cs-padres-b suave cs-padres-volver">Volver al chat</button>'+(a.length?'<button type="button" class="cs-padres-b rojo cs-padres-todo">Borrar todo</button>':'')+'</div><div class="cs-padres-confzona"></div>';
+ cuerpo.innerHTML=h;
+ Array.prototype.forEach.call(cuerpo.querySelectorAll('.cs-padres-item'),function(b){b.addEventListener('click',function(){self.padresVer(b.getAttribute('data-id'));});});
+ cuerpo.querySelector('.cs-padres-volver').addEventListener('click',function(){self.padresCierra();});
+ var t=cuerpo.querySelector('.cs-padres-todo');
+ if(t)t.addEventListener('click',function(){self.padresConfirma(cuerpo.querySelector('.cs-padres-confzona'),'¿Seguro que quieres borrar todas las conversaciones guardadas?',function(){guardaPadresLS([]);self.padresLista();});});
+};
+C.padresConfirma=function(zona,txt,si){
+ zona.innerHTML='<div class="cs-padres-conf">'+esc(txt)+'<div class="cs-padres-acciones"><button type="button" class="cs-padres-b rojo cs-padres-si">Sí, borrar</button><button type="button" class="cs-padres-b suave cs-padres-no">Cancelar</button></div></div>';
+ zona.querySelector('.cs-padres-si').addEventListener('click',si);
+ zona.querySelector('.cs-padres-no').addEventListener('click',function(){zona.innerHTML='';});
+};
+C.padresBusca=function(id){var a=leePadres();for(var k=0;k<a.length;k++)if(a[k]&&a[k].id===id)return a[k];return null;};
+C.padresVer=function(id){
+ var self=this, c=this.padresBusca(id); if(!c)return this.padresLista();
+ var cuerpo=this.padresCapa.querySelector('.cs-padres-cuerpo');
+ this.padresCapa.querySelector('.cs-padres-tit').textContent=(c.nombre||'Conversación')+' · '+(c.fecha||'');
+ var h='<div class="cs-padres-conv">'+c.mensajes.map(function(m){return '<div class="cs-padres-m '+(m.quien==='nino'?'nino':'santa')+'"><b style="font-size:11px;opacity:.7">'+(m.quien==='nino'?esc(c.nombre||'El peque'):'Papá Noel')+'</b><br>'+esc(m.texto)+'<small>'+esc(m.hora||'')+'</small></div>';}).join('')+'</div>'+
+  '<div class="cs-padres-acciones"><button type="button" class="cs-padres-b cs-padres-desc">Descargar</button><button type="button" class="cs-padres-b rojo cs-padres-borra">Borrar</button><button type="button" class="cs-padres-b suave cs-padres-atras">Volver a la lista</button><button type="button" class="cs-padres-b suave cs-padres-volver">Volver al chat</button></div><div class="cs-padres-confzona"></div>';
+ cuerpo.innerHTML=h;
+ cuerpo.querySelector('.cs-padres-desc').addEventListener('click',function(){self.padresDescarga(c);});
+ cuerpo.querySelector('.cs-padres-borra').addEventListener('click',function(){self.padresConfirma(cuerpo.querySelector('.cs-padres-confzona'),'¿Seguro que quieres borrar esta conversación?',function(){guardaPadresLS(leePadres().filter(function(x){return !x||x.id!==id;}));self.padresLista();});});
+ cuerpo.querySelector('.cs-padres-atras').addEventListener('click',function(){self.padresLista();});
+ cuerpo.querySelector('.cs-padres-volver').addEventListener('click',function(){self.padresCierra();});
+};
+C.padresHtml=function(c){
+ var nm=c.nombre||'tu peque';
+ var msgs=c.mensajes.map(function(m){var nino=m.quien==='nino';return '<div class="m '+(nino?'nino':'santa')+'"><div class="q">'+(nino?esc(c.nombre||'El peque'):'Papá Noel')+'</div><div>'+esc(m.texto)+'</div><div class="h">'+esc(m.hora||'')+'</div></div>';}).join('');
+ return '<!doctype html><html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Conversación con Papá Noel · '+esc(nm)+'</title><style>'+
+ 'body{margin:0;background:#f6ecd6;font-family:Georgia,"Times New Roman",serif;color:#3b2416}'+
+ '.hoja{max-width:720px;margin:18px auto;background:#fffdf6;border:3px solid #d9a441;border-radius:16px;overflow:hidden;box-shadow:0 6px 20px rgba(60,20,0,.15)}'+
+ 'header{background:linear-gradient(180deg,#a3202c,#7d1620);color:#fff;text-align:center;padding:18px 14px;border-bottom:4px solid #d9a441}'+
+ 'header h1{margin:0;font-size:28px}header p{margin:6px 0 0;color:#ffe9c2}'+
+ '.copos{color:#d9a441;letter-spacing:8px;font-size:16px}'+
+ 'main{padding:16px 18px;display:flex;flex-direction:column}'+
+ '.m{max-width:80%;padding:9px 13px;border-radius:14px;margin:0 0 10px;line-height:1.4}.santa{background:#f3e3c3;align-self:flex-start;border-bottom-left-radius:4px}.nino{background:#dcefdc;align-self:flex-end;border-bottom-right-radius:4px}'+
+ '.q{font-size:12px;font-weight:bold;opacity:.7}.h{font-size:11px;opacity:.6;text-align:right;margin-top:3px}'+
+ 'footer{text-align:center;padding:12px;color:#7a5a40;font-size:13px;border-top:2px dashed #e2c98f}'+
+ '.imp{display:block;margin:14px auto;background:#1f6b3a;color:#fff;border:2px solid #d9a441;border-radius:10px;padding:10px 18px;font-size:16px;cursor:pointer}'+
+ '@media print{.imp{display:none}body{background:#fff}.hoja{box-shadow:none;margin:0;max-width:none}}'+
+ '</style></head><body><button class="imp" onclick="window.print()">Imprimir o guardar en PDF</button><div class="hoja"><header><div class="copos">❄ ❄ ❄</div><h1>Conversación con Papá Noel</h1><p>'+esc(nm)+' · '+esc(c.fecha||'')+'</p></header><main>'+msgs+'</main><footer>🎄 Somos Elfos · somoselfos.com 🎄<br>Guardado con cariño desde el Polo Norte</footer></div></body></html>';
+};
+C.padresDescarga=function(c){
+ try{
+  var blob=new Blob([this.padresHtml(c)],{type:'text/html;charset=utf-8'}), url=URL.createObjectURL(blob);
+  var a=document.createElement('a'); a.href=url; a.download='conversacion-papa-noel-'+String(c.nombre||'peque').toLowerCase().replace(/[^a-z0-9áéíóúñ]+/gi,'-')+'-'+String(c.fecha||'').replace(/[\/ :]/g,'-')+'.html';
+  document.body.appendChild(a); a.click(); a.remove(); setTimeout(function(){URL.revokeObjectURL(url);},4000);
+ }catch(e){}
+};
 var actual=null;
 window.CartaSantaChat={
  abrir:function(cont,op){op=op||{};if(window.CartaSantaChat._rapido)op.rapido=window.CartaSantaChat._rapido;if(actual)actual.parar();actual=new Chat(cont,op);actual.empieza();return actual;},

@@ -112,19 +112,20 @@ function listaBonita(a){if(a.length===1)return a[0]; var ult=a[a.length-1], y=/^
 
 /* ---------- Temas ---------- */
 var R={
-  muerte:/\b(murio|murieron|ha muerto|han muerto|se ha muerto|se murio|fallecio|ha fallecido|fallecieron|ya no esta|ya no estan|esta en el cielo|estan en el cielo|se fue al cielo|se nos fue|perdimos a|perdi a|muerte|ya no la tengo|ya no lo tengo|nos dejo|nos dejaron|descanse)\b/,
+  muerte:/\b(murio|murieron|ha muerto|han muerto|se ha muerto|se han muerto|se murio|se murieron|fallecio|ha fallecido|fallecieron|han fallecido|descanse en paz|en paz descanse|esta muerto|esta muerta|estan muertos|estan muertas|descansa en paz|descansen en paz|su muerte|la muerte de mi|la muerte de su|desde que murio)\b/,
+  muerteSuave:/\b(esta en el cielo|estan en el cielo|se fue al cielo|se fueron al cielo|se ha ido al cielo|se han ido al cielo|ahora esta en el cielo|esta con los angeles|se nos fue|nos dejo para siempre|nos dejaron para siempre|ya no esta con nosotros|ya no estan con nosotros|perdimos a (mi|mis|nuestr[oa]s?)|perdi a (mi|mis)|ya no esta$|ya no estan$|es una estrella del cielo|se convirtio en estrella|es una estrellita)\b/,
   echo:/\b(echo de menos|echo mucho de menos|extrano|extrano mucho|anoro|me acuerdo mucho de|ojala estuviera|ojala estuvieran|que vuelva|quiero ver a)\b/,
-  enfermo:/\b(enferm[oa]s?|enfermedad|hospital|cancer|malit[oa]s?|se cure|se curen|se ponga buen[oa]|se pongan buenos|se recupere|curar|curarse|operacion|operar|operan|quimio|medicos|medicinas)\b/,
+  enfermo:/\b(enferm[oa]s?|enfermedad|esta en el hospital|estan en el hospital|ingresad[oa]s?|cancer|malit[oa]s?|se cure|se curen|se ponga buen[oa]|se pongan buen[oa]s|se recupere|se recuperen|curarse|curarla|curarlo|le van a operar|la van a operar|lo van a operar|le operan|le han operado|la han operado|lo han operado|quimio)\b/,
   yoEnfermo:/\b(estoy (muy )?(enferm[oa]|malit[oa]|en el hospital|ingresad[oa])|tengo (una )?enfermedad|me van a operar|me operan)\b/,
   separados:/\b(separad[oa]s?|se han separado|se separaron|divorci\w*|ya no viven juntos|no viven juntos|dos casas|vuelvan a estar juntos|esten juntos otra vez|se vuelvan a querer|vuelvan a vivir juntos|mis padres vuelvan)\b/,
   dinero:/\b(no tenemos dinero|no hay dinero|no tienen dinero|no tiene dinero|no pueden comprar|no puede comprar|somos pobres|sin trabajo|en el paro|perdio (su|el) trabajo|no llegamos a fin de mes|poco dinero|no tenemos casa|desahucio)\b/,
   acoso:/\b(((se|de)\s+)?(meten|mete|meterse|metan|metia|metian|metio|metieron|metiendo|meta)\s+(mucho\s+|siempre\s+|todo el (dia|rato|tiempo)\s+)?conmigo|(se\s+)?(burlan|burla|burlarse|burlen|burlando|burlaban|burlaron)\s+(mucho\s+|siempre\s+)?de mi|(se\s+)?(rien|rie|reirse|rian|riendo|reian|rieron)\s+(mucho\s+|siempre\s+)?de mi|me\s+(insultan|insulta|insultaron|insultaban|insultando)|me\s+(empujan|empuja|empujaron|empujaban)|me\s+molestan|me\s+(dicen|dijo|dijeron|decian)\s+(cosas\s+)?(feas|malas|horribles)|me\s+llaman\s+(cosas|de todo|por motes|con motes|tont[oa]|gord[oa]|fe[oa]|bicho|raro|rara|enano|enana)|me\s+ponen\s+motes|bully?ing|buling|bullyng|bulling|acoso|acosan|me acosan|nadie\s+(quiere\s+)?(jugar|juega)\s+conmigo|no\s+tengo\s+(amig[oa]s)|me\s+dejan\s+sol[oa]|no\s+me\s+dejan\s+jugar|me\s+ignoran)\b/,
   acosoGrave:/\b(acoso|acosan|me acosan|bully?ing|buling|bullyng|bulling)\b/,
   miedoCasa:/\b(miedo en casa|miedo en mi casa|tengo miedo (de|a) (mi |estar en |volver a )?(casa|mi casa|mi papa|mi padre|mi mama|mi madre|mi padrastro|mi madrastra)|me da miedo (estar en |volver a |ir a )?(casa|mi casa)|en casa (tengo miedo|me dan miedo|me gritan|gritan mucho|hay gritos|se pelean y me da miedo)|no me siento (segur[oa]|bien) en casa)\b/,
-  peligro:/\b(me pegan|me pega|me hace dano|me hacen dano|me han hecho dano|me hacen cosas|me toca donde|me tocan|alguien me toca|me toca y no me gusta|me toca aunque no quier\w*|me quiero morir|quiero morirme|quiero desaparecer|hacerme dano|me hago dano|me corto|nadie me quiere|me maltrat\w*|abus\w*|me encierra\w*|me amenaza\w*|me castigan sin comer|no me dan de comer)\b/,
+  peligro:/\b(me pegan|me pega|me hace dano|me hacen dano|me han hecho dano|me hacen cosas|me toca donde|me tocan (donde|ahi|mis partes|aunque|y no)|alguien me toca|me toca y no me gusta|me toca aunque no quier\w*|me quiero morir|quiero morirme|quiero desaparecer|hacerme dano|me hago dano|me corto (los brazos|el brazo|las piernas|la piel|las munecas)|me hago cortes|nadie me quiere|me maltrat\w*|abus\w*|me encierra\w*|me amenaza\w*|me castigan sin comer|no me dan de comer)\b/,
   miedo:/\b(tengo (mucho )?miedo|me da (mucho )?miedo|estoy asustad[oa]|me asusta|pesadillas)\b/,
   solo:/\b(me siento sol[oa]|estoy sol[oa]|muy sol[oa]|no tengo a nadie|sin nadie)\b/,
-  triste:/\b(triste|tristeza|lloro|llorar|llorando|lloré|estoy mal|me siento mal|pena|deprimid[oa])\b/,
+  triste:/\b(triste|tristeza|lloro mucho|lloro|estoy llorando|ganas de llorar|me hace llorar|me pongo a llorar|quiero llorar|me echo a llorar|estoy mal|me siento mal|me da (mucha )?pena|tengo (mucha )?pena|siento (mucha )?pena|estoy con pena|deprimid[oa])\b/,
   paz:/\b(paz|guerra|guerras|ninos que no tienen|ninos pobres|todos los ninos|todo el mundo sea feliz|nadie pase hambre|el planeta|los animales abandonados|que todos sean felices|los que no tienen|personas sin hogar)\b/,
   bien:/\b(me he portado (muy )?bien|me porto (muy )?bien|he sido (muy )?buen[oa]|soy (muy )?buen[oa]|he ayudado|ayudo en casa|ayudo a mi|me he esforzado|he estudiado mucho|saco buenas notas|recojo mi cuarto|obedezco)\b/,
   regular:/\b(a veces me enfado|me enfado|me he portado mal|me porto mal|no me he portado|me he portado regular|un poco mal|regular|me peleo|nos peleamos|he sido mal[oa]|soy mal[oa]|desobedezco|no hago caso|grito|me castigan|castigad[oa])\b/,
@@ -154,7 +155,7 @@ function analiza(n){
   t.duelo=null; t.dueloMascota=null; t.extrana=null; t.enfermoQuien=null; t.fam=[]; t.mascotas=[];
   fs.forEach(function(fr){
     var per=quien(fr,R_PERSONA,FAMILIA), mas=R_MASCOTA.test(fr)?quien(fr,R_MASCOTA,MASC_MIA):null;
-    if(R.muerte.test(fr)){ if(mas&&!per)t.dueloMascota=t.dueloMascota||mas; else t.duelo=t.duelo||per||'*'; }
+    if(R.muerte.test(fr)||(R.muerteSuave.test(fr)&&(per||mas))){ if(mas&&!per)t.dueloMascota=t.dueloMascota||mas; else t.duelo=t.duelo||per||'*'; }
     else if(R.echo.test(fr)&&per)t.extrana=t.extrana||per;
     if(R.enfermo.test(fr)&&!R.yoEnfermo.test(fr))t.enfermoQuien=t.enfermoQuien||per||'*';
   });
