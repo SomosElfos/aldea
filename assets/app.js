@@ -237,7 +237,7 @@ function arranque(){
   $('#ver-otra-vez').addEventListener('click',verOtraVez);
   $('#juego-volver').addEventListener('click',salir);
   document.addEventListener('keydown',function(e){if(e.key==='Escape'){if(actual)salir(); else if(document.body.classList.contains('en-bosque')&&window.Somos.salirBosque)window.Somos.salirBosque();}});
-  if(new URLSearchParams(location.search).get('ver')==='salida'||new URLSearchParams(location.search).get('ver')==='llegada'){mostrarMenu(); setTimeout(function(){jugar('torre');},400);} else iniciarIntro();
+  var qs=new URLSearchParams(location.search), ver=qs.get('ver'), torre=qs.get('torre'); if(ver==='salida'||ver==='llegada'||torre==='fin'||torre==='demo'||torre==='pre'){mostrarMenu(); setTimeout(function(){jugar('torre');},400);} else iniciarIntro();
 }
 window.Somos={Sonido:Sonido,Juegos:Juegos,$:$,jugar:function(n){jugar(n);},salir:function(){salir();},contar:function(r,t){contar(r,t);},mostrarMenu:function(){mostrarMenu();},movil:function(){return movilMQ.matches;}};
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',arranque);else arranque();
