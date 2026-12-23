@@ -30,11 +30,11 @@ S.Torre={dbg:function(){return st;},abierta:abierta,demo:DEMO,textoRotulo:functi
 var paradas=[], paises={}, mundoTotal=0;
 (function(){
   var peso={};
-  RUTA.forEach(function(p){ paises[p[0]]=paises[p[0]]||{nombre:p[0],id:p[1],ninos:0,total:0}; paises[p[0]].ninos+=p[2]; if(p[1])paises[p[0]].id=p[1];
+  RUTA.forEach(function(p){ paises[p[0]]=paises[p[0]]||{nombre:p[0],id:p[1],ninos:0,total:0,idxs:[]}; paises[p[0]].ninos+=p[2]; if(p[1])paises[p[0]].id=p[1];
     p[3].forEach(function(c){peso[p[0]]=(peso[p[0]]||0)+(c[3]||1);}); });
   RUTA.forEach(function(p){ p[3].forEach(function(c){
     var g=paises[p[0]].ninos*1e6*(c[3]||1)/peso[p[0]];
-    paradas.push({pais:p[0],ciudad:c[0],lat:c[1],lon:c[2],X:(c[2]+30)*10,Y:(84-c[1])*10,g:g}); paises[p[0]].total+=g; mundoTotal+=g;
+    var idxP=paradas.length; paradas.push({pais:p[0],ciudad:c[0],lat:c[1],lon:c[2],X:(c[2]+30)*10,Y:(84-c[1])*10,g:g}); paises[p[0]].total+=g; paises[p[0]].idxs.push(idxP); mundoTotal+=g;
   });});
 })();
 var N=paradas.length;
@@ -48,7 +48,7 @@ var treal=[], tdemo=[];
   var iso=[]; bl.forEach(function(b){for(var k=0;k<b[1];k++)iso.push(b[0]);});
   var LAM=0.35, A=iso[0], B=iso[N-1];
   for(var q=0;q<N;q++)treal.push(SALIDA+(1-LAM)*iso[q]+LAM*(A+(B-A)*q/(N-1)));
-  for(q=1;q<N;q++){ if(treal[q]<treal[q-1]+45000)treal[q]=treal[q-1]+45000; }
+  var minPaso=Math.min(45000,Math.floor(54000000/Math.max(1,N))); for(q=1;q<N;q++){ if(treal[q]<treal[q-1]+minPaso)treal[q]=treal[q-1]+minPaso; }
   // demostración: reparto casi uniforme con algo más de tiempo en los saltos largos
   var d=[0]; for(var i=1;i<N;i++){var a=paradas[i-1],b=paradas[i]; var dist=Math.hypot(a.lon-b.lon,a.lat-b.lat); d.push(1+Math.min(dist,40)*0.012);}
   var cum=[0]; for(i=1;i<N;i++)cum.push(cum[i-1]+d[i]); var k=(DEMO_MS-DEMO_ESPERA-FIN_DEMO)/cum[N-1];
@@ -56,8 +56,9 @@ var treal=[], tdemo=[];
 })();
 // salida desde el Polo Norte: primera «parada» del recorrido, sin regalos; de ahí vuela al primer sitio donde llega la noche (Kiritimati, UTC+14)
 var POLO={pais:'Polo Norte',ciudad:'Polo Norte',lat:80,lon:205,X:(205+30)*10,Y:(84-80)*10,g:0,polo:true};
-paises['Polo Norte']={nombre:'Polo Norte',id:0,ninos:0,total:0};
+paises['Polo Norte']={nombre:'Polo Norte',id:0,ninos:0,total:0,idxs:[]};
 paradas.unshift(POLO); N=paradas.length;
+var paisPrimerIdx={}; Object.keys(paises).forEach(function(k){var pk=paises[k]; pk.idxs=pk.idxs.map(function(x){return x+1;}); if(pk.id&&pk.idxs.length){var mn=pk.idxs[0]; if(paisPrimerIdx[pk.id]===undefined||mn<paisPrimerIdx[pk.id])paisPrimerIdx[pk.id]=mn;}});
 (function(){ var DR=15*60000, DD=4500;
   treal=[SALIDA].concat(treal.map(function(t){return t+DR;}));
   tdemo=[DEMO_ESPERA].concat(tdemo.map(function(t){return t+DD;})); })();
@@ -69,7 +70,7 @@ var FIN_REAL=treal[N-1]+3600000;
 function P(i){i=Math.max(0,Math.min(N-1,i)); return paradas[i];}
 function cr(a,b,c,d,t){var t2=t*t,t3=t2*t; return 0.5*((2*b)+(-a+c)*t+(2*a-5*b+4*c-d)*t2+(-a+3*b-3*c+d)*t3);}
 function pos(i,f){var a=P(i-1),b=P(i),c=P(i+1),d=P(i+2); return {X:cr(a.X,b.X,c.X,d.X,f),Y:cr(a.Y,b.Y,c.Y,d.Y,f)};}
-var RMIN=1e9,RMAX=-1e9; var estela=[]; (function(){for(var i=0;i<N-1;i++){for(var k=0;k<14;k++){var q=pos(i,k/14); q.i=i; estela.push(q);}} var u=P(N-1); estela.push({X:u.X,Y:u.Y,i:N-1}); estela.forEach(function(q){RMIN=Math.min(RMIN,q.X); RMAX=Math.max(RMAX,q.X);});})();
+var ESTELA_PASOS=3, RMIN=1e9, RMAX=-1e9; var estela=[]; (function(){for(var i=0;i<N-1;i++){for(var k=0;k<ESTELA_PASOS;k++){var q=pos(i,k/ESTELA_PASOS); q.i=i; estela.push(q);}} var u=P(N-1); estela.push({X:u.X,Y:u.Y,i:N-1}); estela.forEach(function(q){RMIN=Math.min(RMIN,q.X); RMAX=Math.max(RMAX,q.X);});})();
 
 /* ---------- estado según el reloj ---------- */
 function reloj(){return DEMO?st.dreloj:(FORZAR==='fin'?FIN_REAL+1:Date.now());}
@@ -92,6 +93,7 @@ function regalo(c,x,y,s,col,pop){
   c.beginPath(); c.arc(-w*.16,-w*.58,w*.17,0,6.283); c.arc(w*.16,-w*.58,w*.17,0,6.283); c.fill(); c.restore();
 }
 var COL=[['#e8192c','#ffe27a'],['#1fa04f','#ffffff'],['#2f7bff','#ffe27a'],['#ffb81c','#e8192c'],['#b13cff','#ffffff']];
+var REGALO_SPR=null; function initRegaloSpr(){ if(REGALO_SPR)return REGALO_SPR; REGALO_SPR=COL.map(function(col){ var cv=document.createElement('canvas'); cv.width=cv.height=24; var cx=cv.getContext('2d'); regalo(cx,12,14,12,col,1); return cv; }); return REGALO_SPR; }
 var brilloReno=null, brilloOro=null, brilloEstela=null;
 function luz(c,x,y,r,col){var g=c.createRadialGradient(x,y,0,x,y,r); g.addColorStop(0,col); g.addColorStop(1,'rgba(255,210,110,0)'); c.fillStyle=g; c.beginPath(); c.arc(x,y,r,0,6.283); c.fill();}
 // un reno de perfil mirando a la izquierda, con movimiento de galope
@@ -235,29 +237,45 @@ function bucle(now){
   st.estrellas.forEach(function(e){c.globalAlpha=.35+.65*Math.abs(Math.sin(st.tt*1.3+e.f)); c.fillStyle='#fff'; c.beginPath(); c.arc(e.x,e.y,e.r,0,6.283); c.fill();}); c.globalAlpha=1;
   // banda de medianoche (zona por la que pasa Papá Noel)
   var bx=sx(SXr), bw=Math.max(40,300*z); var bg=c.createLinearGradient(bx-bw,0,bx+bw,0); bg.addColorStop(0,'rgba(255,210,120,0)'); bg.addColorStop(.5,'rgba(255,210,120,.13)'); bg.addColorStop(1,'rgba(255,210,120,0)'); c.fillStyle=bg; c.fillRect(bx-bw,0,bw*2,H);
-  // tierra
+  // tierra y países visitados iluminados en dorado
   var actual=paradas[s.fase==='vuelo'&&s.f>.5?s.i+1:s.i], idAct=paises[actual.pais].id;
+  var visKey=s.fase==='fin'||s.fase==='ultima'?'FIN':(s.fase==='pre'?'PRE':(s.i+':'+idAct));
+  if(st.visKey!==visKey){
+    st.visKey=visKey; var vp=new Path2D(), nVis=0;
+    if(visKey!=='PRE'){
+      var lim=visKey==='FIN'?N:s.i;
+      Object.keys(paisPrimerIdx).forEach(function(id){
+        if(!st.pp[id])return;
+        if(visKey!=='FIN'&&String(id)===String(idAct))return;
+        if(paisPrimerIdx[id]<=lim){ vp.addPath(st.pp[id]); nVis++; }
+      });
+    }
+    st.visPath=nVis?vp:null;
+  }
   var m0=Math.floor(VLO/MW), m1=Math.floor(VHI/MW);
   for(var m=m0;m<=m1;m++){
     c.save(); c.translate(sx(m*MAPA.w),sy(0)); c.scale(z,z);
     c.fillStyle='#2b5f52'; c.fill(st.tierra); c.lineWidth=.9/z*(movil?1.2:1); c.strokeStyle='rgba(205,240,225,.55)'; c.stroke(st.tierra);
-    if(idAct&&st.pp[idAct]){c.fillStyle='rgba(255,224,130,.38)'; c.fill(st.pp[idAct]); c.strokeStyle='rgba(255,236,170,.95)'; c.lineWidth=1.6/z; c.stroke(st.pp[idAct]);}
+    if(st.visPath){c.fillStyle='rgba(255,218,105,.32)'; c.fill(st.visPath); c.strokeStyle='rgba(255,236,170,.68)'; c.lineWidth=1.0/z; c.stroke(st.visPath);}
+    if(visKey!=='FIN'&&visKey!=='PRE'&&idAct&&st.pp[idAct]){c.fillStyle='rgba(255,224,130,.45)'; c.fill(st.pp[idAct]); c.strokeStyle='rgba(255,242,185,.95)'; c.lineWidth=1.6/z; c.stroke(st.pp[idAct]);}
     c.restore();
   }
   // estela
-  var fin_i=0; if(s.fase==='vuelo')fin_i=s.i*14+Math.floor(Math.min(.999,liso(s.f))*14)+1; else if(s.fase!=='pre')fin_i=estela.length;
+  var fin_i=0; if(s.fase==='vuelo')fin_i=s.i*ESTELA_PASOS+Math.floor(Math.min(.999,liso(s.f))*ESTELA_PASOS)+1; else if(s.fase!=='pre')fin_i=estela.length;
   if(fin_i>1){
-    for(m=Math.ceil((VLO-RMAX)/MW);m<=Math.floor((VHI-RMIN)/MW);m++){ c.save(); c.translate(sx(m*MAPA.w)-sx(0),0); c.beginPath(); for(var e=0;e<fin_i&&e<estela.length;e++){var q=estela[e]; if(e===0)c.moveTo(sx(q.X),sy(q.Y)); else c.lineTo(sx(q.X),sy(q.Y));}
+    for(m=Math.ceil((VLO-RMAX)/MW);m<=Math.floor((VHI-RMIN)/MW);m++){ c.save(); c.translate(sx(m*MAPA.w)-sx(0),0); c.beginPath(); var eStep=todo?2:1; for(var e=0;e<fin_i&&e<estela.length;e+=eStep){var q=estela[e]; if(e===0)c.moveTo(sx(q.X),sy(q.Y)); else c.lineTo(sx(q.X),sy(q.Y));}
       if(s.fase==='vuelo')c.lineTo(sx(s.X),sy(s.Y)); c.lineWidth=movil?2:2.6; c.strokeStyle='rgba(255,226,122,.85)'; c.setLineDash([2,6]); c.stroke(); c.setLineDash([]); c.restore(); }
   }
-  // regalos dejados
-  var tam=todo?(movil?2.6:4.2):(movil?6.5:8.5);   // un solo regalo pequeño por parada para no saturar con 463 paradas
+  // regalos dejados (sprites pre-renderizados en vista completa para 60 fps con 3.000+ ciudades)
+  var tam=todo?(movil?1.9:3.2):(movil?6.5:8.5), spr=todo?initRegaloSpr():null, sprSz=tam*2, sprOx=sprSz*.5, sprOy=sprSz*.68;
   poloMarca(c,sx,sy,rng,z,todo,movil,W);
-  for(var i=0;i<N;i++){ if(paradas[i].polo)continue; if(ck<tt[i]&&!(s.fase==='fin'))continue; if(ck<tt[i])continue;
-    if(st.vis[i]===undefined)st.vis[i]=(ck-tt[i]>(DEMO?9000:600000))?-99:st.tt;
-    var pop=st.vis[i]<0?1:liso((st.tt-st.vis[i])/.6), P0=paradas[i];
-    var rg=rng(P0.X,30/z); for(m=rg[0];m<=rg[1];m++){ var px=sx(P0.X+m*MAPA.w), py=sy(P0.Y); if(px<-30||px>W+30)continue;
-      if(todo){regalo(c,px,py-tam*.4,tam,COL[i%5],pop);} else {regalo(c,px,py-tam*.3,tam,COL[i%5],pop);}
+  var finTodo=(s.fase==='fin'||s.fase==='ultima'), iMax=finTodo?N-1:(s.fase==='vuelo'?s.i:0);
+  for(var i=1;i<=iMax;i++){ if(!finTodo&&ck<tt[i])break;
+    var P0=paradas[i], py=sy(P0.Y); if(py<-20||py>H+20)continue;
+    var pop=1;
+    if(!todo){ if(st.vis[i]===undefined)st.vis[i]=(ck-tt[i]>(DEMO?9000:600000))?-99:st.tt; pop=st.vis[i]<0?1:liso((st.tt-st.vis[i])/.6); }
+    var rg=rng(P0.X,24/z); for(m=rg[0];m<=rg[1];m++){ var px=sx(P0.X+m*MAPA.w); if(px<-24||px>W+24)continue;
+      if(todo){c.drawImage(spr[i%5],px-sprOx,py-sprOy,sprSz,sprSz);} else {regalo(c,px,py-tam*.3,tam,COL[i%5],pop);}
       if(pop<1&&!todo){c.globalAlpha=1-pop; estrellaFija(c,px,py-tam,tam*(.6+pop),'#fff6c8'); c.globalAlpha=1;}
     }}
   // próxima parada (anillo y nombre)
@@ -334,7 +352,7 @@ function panel(ck,s){
   if(s.fase==='fin'||s.fase==='ultima'){ tot=mundoTotal; }
   else if(s.fase==='vuelo'){ for(var i=Math.max(0,s.i-1);i<=Math.min(N-1,s.i+2);i++)tot+=repartidos(ck,i); tot+=st.base[Math.max(0,s.i-1)]; }
   if(s.fase==='fin'||s.fase==='ultima'){ pais=paises[np].total; }
-  else if(s.fase==='vuelo'){ var rp=0; for(i=0;i<N;i++){ if(paradas[i].pais!==np)continue; if(tt[i]-ventana(i)>ck)continue; rp+=repartidos(ck,i);} pais=rp; }
+  else if(s.fase==='vuelo'){ var rp=0, idxs=paises[np].idxs||[]; for(var q=0;q<idxs.length;q++){ i=idxs[q]; if(tt[i]-ventana(i)>ck)break; rp+=repartidos(ck,i);} pais=rp; }
   var ult=s.fase==='vuelo'?paradas[s.i]:(s.fase==='pre'?null:paradas[N-1]), prox=s.fase==='vuelo'?paradas[s.i+1]:(s.fase==='pre'?paradas[1]:null);
   var e=st.e;
   e.mundo.textContent=fmt(tot); e.paisN.textContent='Regalos en '+(s.fase==='pre'?paradas[1].pais:np); e.pais.textContent=fmt(pais);
