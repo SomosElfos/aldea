@@ -5,7 +5,8 @@ var S=window.Somos;
 var MAPA=window.SOMOS_MAPA, RUTA=window.SOMOS_RUTA;
 var PARAM=new URLSearchParams(location.search).get('torre');
 var VER=new URLSearchParams(location.search).get('ver');
-var PREVIEW=!!window.SOMOS_PREVIEW||VER==='salida';   // solo en la versión de prueba: botón para ver la salida de Papá Noel sin esperar
+var PREVIEW=!!window.SOMOS_PREVIEW||VER==='salida';
+var VER_LLEGADA=VER==='llegada';   // ?ver=llegada: vista previa del vídeo de llegada de Papá Noel (final del 25 de diciembre)
 var DEMO=PARAM==='demo', FORZAR=PARAM; // ?torre=demo (recorrido acelerado), ?torre=pre (abierta, antes de salir), ?torre=fin (abierta, ya terminado)
 var APERTURA=new Date(2026,11,24,0,0,0).getTime();            // 24 de diciembre, hora local de quien visita
 var SALIDA=Date.UTC(2026,11,24,10,0,0);                        // medianoche del huso más al este (UTC+14)
@@ -208,6 +209,8 @@ function zoomObjetivo(){var W=st.W,H=st.H; if(st.vista==='todo'||st.fase==='fin'
 function bucle(now){
   if(!st)return; var dt=Math.min((now-st.last)/1000,.05); st.last=now; st.tt+=dt; if(DEMO)st.dreloj+=dt*1000*st.vel;
   var c=st.c,W=st.W,H=st.H, ck=reloj(), s=situa(ck); st.fase=s.fase;
+  if(s.fase==='fin'&&!st.llegadaVista&&ctl&&!ctl.llegadaAbierta){st.llegadaVista=true; ctl.llegadaAbierta=true; botonLlegada(); var ctxL=st.ctx; mostrarLlegada(ctxL,function(){ if(ctl)ctl.llegadaAbierta=false; });}
+  if(s.fase==='fin'&&st.llegadaVista)botonLlegada();
   var movil=W<700;
   // cámara
   var zo=zoomObjetivo(), todo=(st.vista==='todo'||s.fase==='fin');
@@ -393,6 +396,40 @@ function mostrarSalida(ctx){
     ctl.to=setTimeout(irMapa,DEMO?5000:8000);
   }
 }
+/* ---------- vídeo de llegada de Papá Noel (final del 25 de diciembre) ---------- */
+var LLEGADA_SRC='assets/llegada-papa-noel.mp4', LLEGADA_POSTER='assets/llegada-papa-noel-poster.jpg';
+function mostrarLlegada(ctx,alTerminar){
+  if(!ctl)return;
+  var d=document.createElement('div'); d.className='torre-salida torre-llegada'; d.setAttribute('data-fase','llegada');
+  d.innerHTML='<div class="torre-salida-pantalla"></div><div class="torre-salida-barra"><button type="button" class="boton suave t-sonido">Quitar el sonido</button><button type="button" class="boton verde t-saltar">Ver el mapa</button></div>';
+  ctx.cuerpo.appendChild(d); ctx.a('🎅 ¡Ha vuelto!'); ctx.b('');
+  var pant=d.querySelector('.torre-salida-pantalla'), bs=d.querySelector('.t-sonido'), bk=d.querySelector('.t-saltar'), ido=false;
+  function cerrar(){if(ido||!ctl)return; ido=true; S.Sonido.duck(false); if(ctl.video===v)ctl.video=null;
+    try{v.pause();}catch(e){}
+    d.classList.add('se-va'); d.style.pointerEvents='none'; d.querySelector('.torre-salida-barra').style.visibility='hidden';
+    setTimeout(function(){ d.remove(); if(ctl&&alTerminar)alTerminar(); },1500);}
+  bk.addEventListener('click',cerrar);
+  var v=document.createElement('video'); v.src=LLEGADA_SRC; v.poster=LLEGADA_POSTER; v.playsInline=true; v.preload='auto'; v.setAttribute('playsinline',''); v.setAttribute('aria-label','Llegada de Papá Noel al Polo Norte');
+  pant.appendChild(v); ctl.video=v; v.addEventListener('ended',cerrar);
+  var carga=document.createElement('div'); carga.className='torre-cargando'; carga.setAttribute('role','status'); carga.innerHTML='<span class="torre-rueda" aria-hidden="true"></span><span>Cargando el vídeo…</span>'; pant.appendChild(carga);
+  function quita(el){ if(el.parentNode)el.parentNode.removeChild(el); }
+  var play=document.createElement('button'); play.type='button'; play.className='boton verde torre-play'; play.textContent='▶ Ver la llegada de Papá Noel';
+  play.addEventListener('click',function(){v.muted=false; bs.textContent='Quitar el sonido'; S.Sonido.duck(true); var q=v.play(); if(q&&q.catch)q.catch(function(){}); play.remove();});
+  v.addEventListener('playing',function(){quita(carga);});
+  v.addEventListener('error',function(){quita(carga); cerrar();});
+  bs.addEventListener('click',function(){v.muted=!v.muted; bs.textContent=v.muted?'Activar el sonido':'Quitar el sonido'; S.Sonido.duck(!v.muted); if(v.paused){var q=v.play(); if(q&&q.catch)q.catch(function(){});}});
+  // se intenta con sonido (la visita llega tras tocar la torre); si el navegador lo impide, arranca sin sonido y se ofrece activarlo
+  v.muted=false; S.Sonido.duck(true);
+  var p=v.play(); if(p&&p.catch)p.catch(function(){ v.muted=true; S.Sonido.duck(false); bs.textContent='Activar el sonido'; var q=v.play(); if(q&&q.catch)q.catch(function(){ quita(carga); if(!play.parentNode)pant.appendChild(play); }); });
+}
+function botonLlegada(){
+  if(!st||st.btnLlegada)return;
+  var b=document.createElement('button'); b.type='button'; b.className='boton verde torre-ver-llegada'; b.textContent='🎬 Ver la llegada de Papá Noel';
+  b.setAttribute('aria-label','Ver el vídeo de la llegada de Papá Noel');
+  b.style.cssText='position:absolute;left:50%;transform:translateX(-50%);top:10px;z-index:4;min-height:44px;padding:8px 18px;font-size:clamp(14px,2.2vw,17px);white-space:nowrap;max-width:calc(100% - 24px)';
+  b.addEventListener('click',function(){ if(!ctl||!st)return; var ctx=st.ctx; b.style.display='none'; mostrarLlegada(ctx,function(){ b.style.display=''; }); });
+  (st.raiz.querySelector('.torre-mapa')||st.raiz).appendChild(b); st.btnLlegada=b;
+}
 function mostrarMapa(ctx){
   if(!ctl)return; ctl.fase='mapa'; ctx.b('');
   var raiz=document.createElement('div'); raiz.className='torre'; raiz.setAttribute('data-fase','mapa');
@@ -419,6 +456,7 @@ function iniciar(ctx){
   ctl={fase:'cuenta'};
   var c=Date.now();
   if(VER==='salida'){activaDemo(); mostrarSalida(ctx); return;}
+  if(VER_LLEGADA){FORZAR='fin'; mostrarLlegada(ctx,function(){ mostrarMapa(ctx); if(st)st.llegadaVista=true; }); return;}
   if(DEMO||FORZAR==='pre'||(!FORZAR&&c<SALIDA)){mostrarCuenta(ctx);}
   else if(!FORZAR&&c<SALIDA+VIDEO_MAX_MIN*60000){mostrarSalida(ctx);}
   else mostrarMapa(ctx);
