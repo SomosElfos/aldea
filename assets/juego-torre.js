@@ -409,7 +409,14 @@ function estiloSonido(){
     '.torre-escuchar small{font-size:.58em;font-weight:800;color:#fff3c4}'+
     '@keyframes torreEscucha{0%,100%{transform:translate(-50%,-50%) scale(1)}50%{transform:translate(-50%,-50%) scale(1.05)}}'+
     '.torre-rever-salida{position:absolute;left:50%;transform:translateX(-50%);top:8px;z-index:4;max-width:calc(100% - 20px);padding:7px 14px;border-radius:999px;border:2px solid rgba(255,224,138,.85);background:rgba(8,16,48,.82);color:#fff3c4;font-family:Nunito,sans-serif;font-weight:800;font-size:clamp(12px,2.6vw,15px);line-height:1.2;text-align:center;cursor:pointer;box-shadow:0 4px 14px rgba(0,0,0,.35);white-space:normal}'+
-    '.torre-rever-salida:hover{background:rgba(20,34,80,.92)}';
+    '.torre-rever-salida:hover{background:rgba(20,34,80,.92)}'+
+    '.torre-reyes{position:absolute;inset:0;z-index:8;display:flex;align-items:center;justify-content:center;padding:18px;background:radial-gradient(ellipse at 50% 25%,rgba(34,48,108,.94),rgba(8,14,36,.97));animation:torreFadeIn .6s ease both}'+
+    '@keyframes torreFadeIn{from{opacity:0}to{opacity:1}}'+
+    '.torre-reyes-card{max-width:520px;width:100%;text-align:center;padding:26px 22px;border-radius:24px;background:linear-gradient(160deg,rgba(24,36,84,.96),rgba(13,20,52,.98));border:2px solid rgba(255,221,122,.65);box-shadow:0 22px 56px rgba(0,0,0,.62),0 0 36px rgba(255,213,90,.22);color:#fff8e6}'+
+    '.torre-reyes-estrella{font-size:clamp(38px,7vw,54px);line-height:1;margin-bottom:10px;filter:drop-shadow(0 0 14px rgba(255,224,120,.85))}'+
+    '.torre-reyes-card h3{margin:0 0 10px;font-size:clamp(20px,3.6vw,27px);color:#ffe58f;line-height:1.25}'+
+    '.torre-reyes-card p{margin:0 0 18px;font-size:clamp(15px,2.4vw,17px);line-height:1.5;color:#eef3ff}'+
+    '.torre-reyes-acciones{display:flex;flex-wrap:wrap;gap:10px;justify-content:center}';
   var stl=document.createElement('style'); stl.textContent=css; document.head.appendChild(stl);
 }
 // Arranca siempre en directo con sonido (muted=false, volume=1).
@@ -503,12 +510,28 @@ function mostrarLlegada(ctx,alTerminar){
   ctx.cuerpo.appendChild(d); ctx.a('🎅 ¡Ha vuelto!'); ctx.b('');
   var pant=d.querySelector('.torre-salida-pantalla'), bs=d.querySelector('.t-sonido'), bk=d.querySelector('.t-saltar'), ido=false;
   var v=document.createElement('video'); v.src=LLEGADA_SRC; v.poster=LLEGADA_POSTER; v.muted=false; v.volume=1; v.playsInline=true; v.preload='auto'; v.setAttribute('playsinline',''); v.setAttribute('aria-label','Llegada de Papá Noel al Polo Norte');
-  function cerrar(){if(ido||!ctl)return; ido=true; S.Sonido.duck(false); if(ctl.video===v)ctl.video=null;
+  function mostrarAvisoReyes(){
+    if(!ctl)return;
+    estiloSonido();
+    var av=document.createElement('div'); av.className='torre-reyes'; av.setAttribute('data-fase','aviso-reyes');
+    av.innerHTML='<div class="torre-reyes-card">'
+      +'<div class="torre-reyes-estrella" aria-hidden="true">⭐</div>'
+      +'<h3>¡Papá Noel ya está de vuelta en el Polo Norte!</h3>'
+      +'<p>La magia de la Navidad sigue muy pronto. A partir del <strong>26 de diciembre</strong> podrás volver para seguir la <strong>Estrella de Oriente</strong>, disfrutar de <strong>nuevos minijuegos</strong> y escribir tu <strong>carta a los Reyes Magos</strong>.</p>'
+      +'<div class="torre-reyes-acciones">'
+      +'<button type="button" class="boton verde t-reyes-mapa">Ver el mapa del viaje</button>'
+      +'<button type="button" class="boton suave t-reyes-otra">Volver a ver la llegada</button>'
+      +'</div></div>';
+    ctx.cuerpo.appendChild(av);
+    av.querySelector('.t-reyes-mapa').addEventListener('click',function(){ av.remove(); if(ctl&&alTerminar)alTerminar(); });
+    av.querySelector('.t-reyes-otra').addEventListener('click',function(){ av.remove(); mostrarLlegada(ctx,alTerminar); });
+  }
+  function cerrar(mostrarAviso){if(ido||!ctl)return; ido=true; S.Sonido.duck(false); if(ctl.video===v)ctl.video=null;
     try{v.pause();}catch(e){}
     d.classList.add('se-va'); d.style.pointerEvents='none'; d.querySelector('.torre-salida-barra').style.visibility='hidden';
-    setTimeout(function(){ d.remove(); if(ctl&&alTerminar)alTerminar(); },1500);}
-  bk.addEventListener('click',cerrar);
-  pant.appendChild(v); ctl.video=v; v.addEventListener('ended',cerrar);
+    setTimeout(function(){ d.remove(); if(!ctl)return; if(mostrarAviso)mostrarAvisoReyes(); else if(alTerminar)alTerminar(); },1200);}
+  bk.addEventListener('click',function(){cerrar(true);});
+  pant.appendChild(v); ctl.video=v; v.addEventListener('ended',function(){cerrar(true);});
   var carga=document.createElement('div'); carga.className='torre-cargando'; carga.setAttribute('role','status'); carga.innerHTML='<span class="torre-rueda" aria-hidden="true"></span><span>Cargando el vídeo…</span>'; pant.appendChild(carga);
   v.addEventListener('error',function(){ if(carga.parentNode)carga.parentNode.removeChild(carga); cerrar();});
   botonSonidoBarra(v,bs);
