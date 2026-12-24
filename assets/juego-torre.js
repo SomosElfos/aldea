@@ -452,14 +452,13 @@ function botonSonidoBarra(v,bs){
 function mostrarSalida(ctx){
   if(!ctl)return;
   var d=document.createElement('div'); d.className='torre-salida'; d.setAttribute('data-fase','salida');
-  d.innerHTML='<div class="torre-salida-pantalla"></div><div class="torre-salida-barra"><button type="button" class="boton suave t-sonido">Silenciar</button><button type="button" class="boton verde t-saltar">Saltar</button></div>';
+  d.innerHTML='<div class="torre-salida-pantalla"></div><div class="torre-salida-barra"><button type="button" class="boton suave t-sonido">Silenciar</button></div>';
   ctx.cuerpo.appendChild(d); ctx.a('🎅 ¡Salida!'); ctx.b('');
-  var pant=d.querySelector('.torre-salida-pantalla'), bs=d.querySelector('.t-sonido'), bk=d.querySelector('.t-saltar'), ido=false;
+  var pant=d.querySelector('.torre-salida-pantalla'), bs=d.querySelector('.t-sonido'), ido=false;
   function irMapa(){if(ido||!ctl)return; ido=true; S.Sonido.duck(false); mostrarMapa(ctx);
     // fundido suave del vídeo (termina en un cielo estrellado) al mapa
     d.classList.add('se-va'); d.style.pointerEvents='none'; d.querySelector('.torre-salida-barra').style.visibility='hidden';
     setTimeout(function(){ if(ctl&&ctl.video){try{ctl.video.pause();}catch(e){}} d.remove(); },1700);}
-  bk.addEventListener('click',irMapa);
   if(TIENE_VIDEO){
     var v=document.createElement('video'); v.src='assets/salida-papa-noel.mp4'; v.poster='assets/salida-papa-noel-poster.jpg'; v.muted=false; v.volume=1; v.playsInline=true; v.preload='auto'; v.setAttribute('playsinline',''); v.setAttribute('aria-label','Salida de Papá Noel desde el Polo Norte');
     pant.appendChild(v); ctl.video=v; v.addEventListener('ended',irMapa); v.addEventListener('error',irMapa);
