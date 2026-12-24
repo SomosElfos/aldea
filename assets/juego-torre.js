@@ -378,7 +378,8 @@ function panel(ck,s){
   else if(s.i===0)txt='¡Papá Noel ha despegado del Polo Norte! Vuela hacia '+paradas[1].ciudad+', donde ya es de noche'+(DEMO?' · demostración acelerada':'.');
   else txt='Papá Noel está sobrevolando '+np+(DEMO?' · demostración acelerada':'');
   if(txt!==st.txt){e.estado.textContent=txt; st.txt=txt;}
-  var bt=(st.vista==='todo'||s.fase==='fin')?'Seguir al trineo':'Ver todo el mapa'; if(bt!==st.bt){e.zoom.textContent=bt; st.bt=bt;}
+  var verZoom=s.fase!=='fin'; if(e.zoom.style.display!==(verZoom?'':'none'))e.zoom.style.display=verZoom?'':'none';
+  var bt=st.vista==='todo'?'Seguir al trineo':'Ver todo el mapa'; if(bt!==st.bt){e.zoom.textContent=bt; st.bt=bt;}
   st.ctx.a('🎁 '+fmtM(tot)); st.ctx.b('');
 }
 
