@@ -59,7 +59,7 @@ var POLO={pais:'Polo Norte',ciudad:'Polo Norte',lat:80,lon:205,X:(205+30)*10,Y:(
 paises['Polo Norte']={nombre:'Polo Norte',id:0,ninos:0,total:0,idxs:[]};
 paradas.unshift(POLO); N=paradas.length;
 var paisPrimerIdx={}; Object.keys(paises).forEach(function(k){var pk=paises[k]; pk.idxs=pk.idxs.map(function(x){return x+1;}); if(pk.id&&pk.idxs.length){var mn=pk.idxs[0]; if(paisPrimerIdx[pk.id]===undefined||mn<paisPrimerIdx[pk.id])paisPrimerIdx[pk.id]=mn;}});
-(function(){ var DR=15*60000, DD=4500;
+(function(){ var DR=4*60000, DD=4500;
   treal=[SALIDA].concat(treal.map(function(t){return t+DR;}));
   tdemo=[DEMO_ESPERA].concat(tdemo.map(function(t){return t+DD;})); })();
 var tt=DEMO?tdemo:treal;
