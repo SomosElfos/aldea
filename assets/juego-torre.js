@@ -220,7 +220,7 @@ function ajustar(){
   var r=st.cv.getBoundingClientRect(), d=Math.min(window.devicePixelRatio||1,2); st.W=r.width; st.H=r.height; st.cv.width=Math.round(r.width*d); st.cv.height=Math.round(r.height*d); st.c.setTransform(d,0,0,d,0,0);
   st.estrellas=[]; var R=function(k){return (Math.sin(k*12.9898)*43758.5453)%1;}; for(var i=0;i<110;i++){st.estrellas.push({x:Math.abs(R(i+1))*st.W,y:Math.abs(R(i+200))*st.H,r:.6+Math.abs(R(i+400))*1.4,f:Math.abs(R(i+600))*6});}
 }
-function zoomObjetivo(){var W=st.W,H=st.H; if(st.vista==='todo'||st.fase==='fin')return Math.min(W/MAPA.w,H/MAPA.h); var base=W<700?W/430:Math.max(W/860,H/560); return base*(st.zUser||1.75);}
+function zoomObjetivo(){var W=st.W,H=st.H; if(st.vista==='todo'||st.fase==='fin')return Math.min(W/MAPA.w,H/MAPA.h); var base=W<700?W/430:Math.max(W/860,H/560); return base*(st.zUser||3.4);}
 function bucle(now){
   if(!st)return; var dt=Math.min((now-st.last)/1000,.05); st.last=now; st.tt+=dt; if(DEMO)st.dreloj+=dt*1000*st.vel;
   var c=st.c,W=st.W,H=st.H, ck=reloj(), s=situa(ck); st.fase=s.fase;
@@ -559,12 +559,12 @@ function mostrarMapa(ctx){
    '<div class="torre-celda"><span class="torre-et t-proxl"></span><b class="torre-v torre-ciudad t-prox"></b></div></div></div>';
   ctx.cuerpo.appendChild(raiz);
   var cv=raiz.querySelector('.torre-canvas');
-  st={ctx:ctx,raiz:raiz,cv:cv,c:cv.getContext('2d'),W:0,H:0,tt:0,t0:performance.now(),last:performance.now(),cam:null,vista:'seguir',zUser:1.75,vis:{},chispas:[],polvo:[],dir:-1,dreloj:0,vel:1,txt:'',bt:'',fase:'pre',
+  st={ctx:ctx,raiz:raiz,cv:cv,c:cv.getContext('2d'),W:0,H:0,tt:0,t0:performance.now(),last:performance.now(),cam:null,vista:'seguir',zUser:3.4,vis:{},chispas:[],polvo:[],dir:-1,dreloj:0,vel:1,txt:'',bt:'',fase:'pre',
       e:{estado:raiz.querySelector('.torre-estado'),mundo:raiz.querySelector('.t-mundo'),paisN:raiz.querySelector('.t-paisn'),pais:raiz.querySelector('.t-pais'),ult:raiz.querySelector('.t-ult'),prox:raiz.querySelector('.t-prox'),ultL:raiz.querySelector('.t-ultl'),proxL:raiz.querySelector('.t-proxl'),zoom:raiz.querySelector('.torre-zoom'),zCtrl:raiz.querySelector('.torre-zoom-ctrl'),zMas:raiz.querySelector('.torre-zmas'),zMenos:raiz.querySelector('.torre-zmenos')}};
   st.tierra=new Path2D(); st.pp={}; Object.keys(MAPA.paises).forEach(function(k){var p=new Path2D(MAPA.paises[k]); st.pp[k]=p; st.tierra.addPath(p);});
   st.base=[0]; for(var i=1;i<N;i++)st.base.push(st.base[i-1]+paradas[i-1].g);
   st.e.zoom.addEventListener('click',function(){st.vista=st.vista==='todo'?'seguir':'todo';});
-  function cambiaZoom(mult){ st.vista='seguir'; st.zUser=Math.max(0.65,Math.min(5.5,(st.zUser||1.75)*mult)); }
+  function cambiaZoom(mult){ st.vista='seguir'; st.zUser=Math.max(0.65,Math.min(12,(st.zUser||3.4)*mult)); }
   st.e.zMas.addEventListener('click',function(){ cambiaZoom(1.35); });
   st.e.zMenos.addEventListener('click',function(){ cambiaZoom(1/1.35); });
   cv.addEventListener('wheel',function(ev){ ev.preventDefault(); cambiaZoom(ev.deltaY<0?1.18:1/1.18); },{passive:false});
