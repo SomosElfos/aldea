@@ -49,6 +49,7 @@ var treal=[], tdemo=[];
   var LAM=0.35, A=iso[0], B=iso[N-1];
   for(var q=0;q<N;q++)treal.push(SALIDA+(1-LAM)*iso[q]+LAM*(A+(B-A)*q/(N-1)));
   var minPaso=Math.min(45000,Math.floor(54000000/Math.max(1,N))); for(q=1;q<N;q++){ if(treal[q]<treal[q-1]+minPaso)treal[q]=treal[q-1]+minPaso; }
+  (function(){ var t0=treal[0],t1=treal[N-1],gs=[],sg=0; for(var j=1;j<N;j++){var g=Math.min(90000,treal[j]-treal[j-1]); gs.push(g); sg+=g;} var k=(t1-t0)/Math.max(1,sg),ac=t0; treal[0]=ac; for(var j=1;j<N;j++){ac+=gs[j-1]*k; treal[j]=ac;} })();
   // demostración: reparto casi uniforme con algo más de tiempo en los saltos largos
   var d=[0]; for(var i=1;i<N;i++){var a=paradas[i-1],b=paradas[i]; var dist=Math.hypot(a.lon-b.lon,a.lat-b.lat); d.push(1+Math.min(dist,40)*0.012);}
   var cum=[0]; for(i=1;i<N;i++)cum.push(cum[i-1]+d[i]); var k=(DEMO_MS-DEMO_ESPERA-FIN_DEMO)/cum[N-1];
@@ -89,7 +90,7 @@ function situa(c){
   if(c<tt[0])return {fase:'pre',i:0,f:0,X:paradas[0].X,Y:paradas[0].Y};
   if(c>=tt[N-1])return {fase:c>=fin()?'fin':'ultima',i:N-1,f:0,X:paradas[N-1].X,Y:paradas[N-1].Y};
   var lo=0,hi=N-1; while(hi-lo>1){var m=(lo+hi)>>1; if(tt[m]<=c)lo=m; else hi=m;}
-  var f=(c-tt[lo])/(tt[lo+1]-tt[lo]), q=pos(lo,liso(f)); return {fase:'vuelo',i:lo,f:f,X:q.X,Y:q.Y};
+  var f=(c-tt[lo])/(tt[lo+1]-tt[lo]), q=pos(lo,f); return {fase:'vuelo',i:lo,f:f,X:q.X,Y:q.Y};
 }
 function ventana(i){var a=i>0?tt[i]-tt[i-1]:1e12,b=i<N-1?tt[i+1]-tt[i]:1e12; return 0.35*Math.min(a,b,DEMO?4000:1800000);}
 function repartidos(c,i){var v=ventana(i); return paradas[i].g*liso((c-(tt[i]-v))/(2*v));}
@@ -275,7 +276,7 @@ function bucle(now){
     c.restore();
   }
   // estela
-  var fin_i=0; if(s.fase==='vuelo')fin_i=s.i*ESTELA_PASOS+Math.floor(Math.min(.999,liso(s.f))*ESTELA_PASOS)+1; else if(s.fase!=='pre')fin_i=estela.length;
+  var fin_i=0; if(s.fase==='vuelo')fin_i=s.i*ESTELA_PASOS+Math.floor(Math.min(.999,s.f)*ESTELA_PASOS)+1; else if(s.fase!=='pre')fin_i=estela.length;
   if(fin_i>1){
     for(m=Math.ceil((VLO-RMAX)/MW);m<=Math.floor((VHI-RMIN)/MW);m++){ c.save(); c.translate(sx(m*MAPA.w)-sx(0),0); c.beginPath(); var eStep=todo?2:1; for(var e=0;e<fin_i&&e<estela.length;e+=eStep){var q=estela[e]; if(e===0)c.moveTo(sx(q.X),sy(q.Y)); else c.lineTo(sx(q.X),sy(q.Y));}
       if(s.fase==='vuelo')c.lineTo(sx(s.X),sy(s.Y)); c.lineWidth=movil?2:2.6; c.strokeStyle='rgba(255,226,122,.85)'; c.setLineDash([2,6]); c.stroke(); c.setLineDash([]); c.restore(); }
@@ -297,7 +298,7 @@ function bucle(now){
       var ph=(st.tt*1.2)%1; c.strokeStyle='rgba(255,240,170,'+(.9-ph*.85)+')'; c.lineWidth=2; c.beginPath(); c.arc(qx,qy,6+ph*(todo?12:22),0,6.283); c.stroke();
 }}
   // trineo
-  var dirx=-1; if(s.fase==='vuelo'){var q2=pos(s.i,liso(Math.min(1,s.f+.03))); dirx=(q2.X-s.X)>0.05?1:-1; st.dir=dirx;} else dirx=st.dir||-1;
+  var dirx=-1; if(s.fase==='vuelo'){var q2=pos(s.i,Math.min(1,s.f+.03)); dirx=(q2.X-s.X)>0.05?1:-1; st.dir=dirx;} else dirx=st.dir||-1;
   var Ssz=todo?(movil?34:54):(movil?78:112);
   var rs=rng(SXr,160/z); for(m=rs[0];m<=rs[1];m++){var tx=sx(SXr+m*MAPA.w); if(tx<-160||tx>W+160)continue; trineo(c,tx,sy(s.Y)-Ssz*.12,Ssz,-dirx,st.tt,s.fase==='fin'||(s.fase==='vuelo'&&s.i>=ULT_ENTREGA));
     // polvo de estrellas y destellos detrás del trineo (detrás = lado contrario al avance)
