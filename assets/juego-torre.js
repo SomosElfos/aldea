@@ -151,7 +151,7 @@ function reno(c,rx,ry,t,fase,rudolph,esc){
   } else { c.fillStyle='#2a160a'; c.beginPath(); c.arc(-20.8,-14,1.2,0,6.283); c.fill(); }
   c.restore();
 }
-function trineo(c,x,y,S,dir,t){
+function trineo(c,x,y,S,dir,t,vacio){
   c.save(); c.translate(x,y); c.scale(dir*S/90,S/90); c.lineJoin='round'; c.lineCap='round';
   // halo dorado suave
   luz(c,-10,0,95,'rgba(255,214,120,.28)');
@@ -205,10 +205,12 @@ function trineo(c,x,y,S,dir,t){
   c.fillStyle='#ffffff'; c.beginPath(); c.arc(15.5,-33.5,2.8,0,6.283); c.fill();
   c.fillRect(-3.6,-29.4,15,3.4);
   c.restore();
-  // saco de regalos detrás de Papá Noel
-  c.fillStyle='#1f8a4c'; c.strokeStyle='#0f5a30'; c.lineWidth=1; c.beginPath(); c.moveTo(-32,-4); c.quadraticCurveTo(-34,-19,-25,-21); c.quadraticCurveTo(-16,-19,-17,-4); c.closePath(); c.fill(); c.stroke();
-  c.strokeStyle='#ffe27a'; c.lineWidth=1.4; c.beginPath(); c.moveTo(-31,-15); c.quadraticCurveTo(-25,-13,-19,-15); c.stroke();
-  regalo(c,-27,-24,7,COL[0],1); regalo(c,-21,-20,5.5,COL[3],1);
+  // saco de regalos detrás de Papá Noel (vacío en el viaje de vuelta al Polo Norte)
+  if(!vacio){
+    c.fillStyle='#1f8a4c'; c.strokeStyle='#0f5a30'; c.lineWidth=1; c.beginPath(); c.moveTo(-32,-4); c.quadraticCurveTo(-34,-19,-25,-21); c.quadraticCurveTo(-16,-19,-17,-4); c.closePath(); c.fill(); c.stroke();
+    c.strokeStyle='#ffe27a'; c.lineWidth=1.4; c.beginPath(); c.moveTo(-31,-15); c.quadraticCurveTo(-25,-13,-19,-15); c.stroke();
+    regalo(c,-27,-24,7,COL[0],1); regalo(c,-21,-20,5.5,COL[3],1);
+  }
   c.restore();
 }
 function estrellaFija(c,x,y,r,col){c.fillStyle=col; c.beginPath(); for(var i=0;i<8;i++){var a=i*Math.PI/4,rr=i%2?r*.35:r; c.lineTo(x+Math.cos(a)*rr,y+Math.sin(a)*rr);} c.closePath(); c.fill();}
@@ -297,7 +299,7 @@ function bucle(now){
   // trineo
   var dirx=-1; if(s.fase==='vuelo'){var q2=pos(s.i,liso(Math.min(1,s.f+.03))); dirx=(q2.X-s.X)>0.05?1:-1; st.dir=dirx;} else dirx=st.dir||-1;
   var Ssz=todo?(movil?34:54):(movil?78:112);
-  var rs=rng(SXr,160/z); for(m=rs[0];m<=rs[1];m++){var tx=sx(SXr+m*MAPA.w); if(tx<-160||tx>W+160)continue; trineo(c,tx,sy(s.Y)-Ssz*.12,Ssz,-dirx,st.tt);
+  var rs=rng(SXr,160/z); for(m=rs[0];m<=rs[1];m++){var tx=sx(SXr+m*MAPA.w); if(tx<-160||tx>W+160)continue; trineo(c,tx,sy(s.Y)-Ssz*.12,Ssz,-dirx,st.tt,s.fase==='fin'||(s.fase==='vuelo'&&s.i>=ULT_ENTREGA));
     // polvo de estrellas y destellos detrás del trineo (detrás = lado contrario al avance)
     var esc=todo?.55:1, atras=-dirx;
     if(m===rs[0]){
