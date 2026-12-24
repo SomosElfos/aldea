@@ -318,7 +318,7 @@ function bucle(now){
     var eYMin=camy-H/2/z-40, eYMax=camy+H/2/z+40;
     var eStep=todo?Math.max(2,Math.floor(fin_i/500)):Math.max(1,Math.floor(fin_i/2500));
     var limE=Math.min(fin_i,estela.length);
-    for(m=Math.ceil((VLO-RMAX)/MW);m<=Math.floor((VHI-RMIN)/MW);m++){
+    for(var m=Math.ceil((VLO-RMAX)/MW);m<=Math.floor((VHI-RMIN)/MW);m++){
       var oxE=m*MAPA.w, eXMin=VLO-oxE-40, eXMax=VHI-oxE+40;
       c.save(); c.beginPath();
       var prevIn=false, lastX=0, lastY=0, anySeg=false;
