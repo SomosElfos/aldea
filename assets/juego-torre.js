@@ -49,7 +49,7 @@ var treal=[], tdemo=[];
   var LAM=0.35, A=iso[0], B=iso[N-1];
   for(var q=0;q<N;q++)treal.push(SALIDA+(1-LAM)*iso[q]+LAM*(A+(B-A)*q/(N-1)));
   var minPaso=Math.min(45000,Math.floor(54000000/Math.max(1,N))); for(q=1;q<N;q++){ if(treal[q]<treal[q-1]+minPaso)treal[q]=treal[q-1]+minPaso; }
-  (function(){ var t0=treal[0],t1=treal[N-1],gs=[],sg=0; for(var j=1;j<N;j++){var g=Math.min(90000,treal[j]-treal[j-1]); gs.push(g); sg+=g;} var k=(t1-t0)/Math.max(1,sg),ac=t0; treal[0]=ac; for(var j=1;j<N;j++){ac+=gs[j-1]*k; treal[j]=ac;} })();
+  (function(){ var t0=treal[0],t1=treal[N-1],gs=[],sg=0; for(var j=1;j<N;j++){var g=Math.min(7500,treal[j]-treal[j-1]); gs.push(g); sg+=g;} var k=(t1-t0)/Math.max(1,sg),ac=t0; treal[0]=ac; for(var j=1;j<N;j++){ac+=gs[j-1]*k; treal[j]=ac;} })();
   // demostración: reparto casi uniforme con algo más de tiempo en los saltos largos
   var d=[0]; for(var i=1;i<N;i++){var a=paradas[i-1],b=paradas[i]; var dist=Math.hypot(a.lon-b.lon,a.lat-b.lat); d.push(1+Math.min(dist,40)*0.012);}
   var cum=[0]; for(i=1;i<N;i++)cum.push(cum[i-1]+d[i]); var k=(DEMO_MS-DEMO_ESPERA-FIN_DEMO)/cum[N-1];
