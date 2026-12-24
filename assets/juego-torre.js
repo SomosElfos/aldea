@@ -572,7 +572,9 @@ function mostrarLlegada(ctx,alTerminar){
     estiloSonido();
     var av=document.createElement('div'); av.className='torre-reyes'; av.setAttribute('data-fase','aviso-reyes');
     av.innerHTML='<div class="torre-reyes-card">'
-      +'<div class="torre-reyes-estrella" aria-hidden="true">⭐</div>'
+      +'<div class="torre-reyes-estrella" aria-hidden="true">✨ ⭐ ✨</div>'
+      +'<p class="torre-navidad-firma" style="font-family:\'Great Vibes\',\'Cormorant Garamond\',Georgia,cursive;font-size:clamp(28px,5.2vw,44px);line-height:1.25;margin:6px 0 14px;background:linear-gradient(180deg,#fff7d6 0%,#ffd875 55%,#e4a63a 100%);-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 2px 10px rgba(255,212,110,.38));font-weight:400">Somos Elfos les desea una Feliz Navidad y Próspero Año Nuevo</p>'
+      +'<div style="width:120px;height:1px;margin:0 auto 14px;background:linear-gradient(90deg,transparent,rgba(255,220,130,.7),transparent)"></div>'
       +'<h3>¡Papá Noel ya está de vuelta en el Polo Norte!</h3>'
       +'<p>La magia de la Navidad sigue muy pronto. A partir del <strong>26 de diciembre</strong> podrás volver para seguir la <strong>Estrella de Oriente</strong>, disfrutar de <strong>nuevos minijuegos</strong> y escribir tu <strong>carta a los Reyes Magos</strong>.</p>'
       +'<div class="torre-reyes-acciones">'
