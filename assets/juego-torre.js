@@ -283,7 +283,7 @@ function bucle(now){
       if(s.fase==='vuelo')c.lineTo(sx(s.X),sy(s.Y)); c.lineWidth=movil?2:2.6; c.strokeStyle='rgba(255,226,122,.85)'; c.setLineDash([2,6]); c.stroke(); c.setLineDash([]); c.restore(); }
   }
   // regalos dejados (sprites pre-renderizados en vista completa para 60 fps con 3.000+ ciudades)
-  var tam=todo?(movil?1.7:2.7):(movil?6.5:8.5), spr=todo?initRegaloSpr():null, sprSz=tam*2, sprOx=sprSz*.5, sprOy=sprSz*.68;
+  var tam=todo?(movil?2.1:3.2):(movil?10.5:14.5), spr=todo?initRegaloSpr():null, sprSz=tam*2, sprOx=sprSz*.5, sprOy=sprSz*.68;
   poloMarca(c,sx,sy,rng,z,todo,movil,W);
   var finTodo=(s.fase==='fin'||s.fase==='ultima'), iMax=finTodo?N-1:(s.fase==='vuelo'?s.i:0);
   for(var i=1;i<=iMax;i++){ if(!finTodo&&ck<tt[i])break;
@@ -291,7 +291,7 @@ function bucle(now){
     var pop=1;
     if(!todo){ if(st.vis[i]===undefined)st.vis[i]=(ck-tt[i]>(DEMO?9000:600000))?-99:st.tt; pop=st.vis[i]<0?1:liso((st.tt-st.vis[i])/.6); }
     var rg=rng(P0.X,24/z); for(m=rg[0];m<=rg[1];m++){ var px=sx(P0.X+m*MAPA.w); if(px<-24||px>W+24)continue;
-      if(todo){c.drawImage(spr[i%5],px-sprOx,py-sprOy,sprSz,sprSz);} else {regalo(c,px,py-tam*.3,tam,COL[i%5],pop);}
+      if(todo){c.drawImage(spr[i%5],px-sprOx,py-sprOy,sprSz,sprSz);} else {var a1=((i*37)%628)/100, r1=tam*.85;regalo(c,px+Math.cos(a1)*r1,py-tam*.15+Math.sin(a1)*r1*.6,tam*.72,COL[(i+2)%5],pop);regalo(c,px-Math.cos(a1+1.1)*r1*.9,py-tam*.1+Math.sin(a1+1.1)*r1*.55,tam*.68,COL[(i+4)%5],pop);regalo(c,px,py-tam*.35,tam,COL[i%5],pop);}
       if(pop<1&&!todo){c.globalAlpha=1-pop; estrellaFija(c,px,py-tam,tam*(.6+pop),'#fff6c8'); c.globalAlpha=1;}
     }}
   // próxima parada (anillo y nombre)
