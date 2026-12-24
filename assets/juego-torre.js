@@ -282,58 +282,83 @@ function bucle(now){
     for(m=Math.ceil((VLO-RMAX)/MW);m<=Math.floor((VHI-RMIN)/MW);m++){ c.save(); c.translate(sx(m*MAPA.w)-sx(0),0); c.beginPath(); var eStep=todo?2:1; for(var e=0;e<fin_i&&e<estela.length;e+=eStep){var q=estela[e]; if(e===0)c.moveTo(sx(q.X),sy(q.Y)); else c.lineTo(sx(q.X),sy(q.Y));}
       if(s.fase==='vuelo')c.lineTo(sx(s.X),sy(s.Y)); c.lineWidth=movil?2:2.6; c.strokeStyle='rgba(255,226,122,.85)'; c.setLineDash([2,6]); c.stroke(); c.setLineDash([]); c.restore(); }
   }
-  // regalos dejados: miles de cajitas de colores repartidas sobre toda la tierra visitada (60 fps con sprites + clip en tierra)
+  // regalos dejados: miles de cajitas sobre tierra firme optimizadas a 60 fps (sin c.clip por fotograma)
   var spr=initRegaloSpr();
   var tam=todo?(movil?2.4:3.6):(movil?9.5:12.5), sprSz=tam*1.9, sprOx=sprSz*.5, sprOy=sprSz*.68;
   poloMarca(c,sx,sy,rng,z,todo,movil,W);
   var finTodo=(s.fase==='fin'||s.fase==='ultima'), iMax=finTodo?N-1:(s.fase==='vuelo'?s.i:0);
-  // Capa masiva recortada a tierra firme para que cada país, isla y pueblo visitado quede repleto de entregas
   if(iMax>=1){
-    var scCount=todo?5:(z>5?55:(z>2.5?38:24));
-    var spMap=todo?18:(z>5?55:(z>2.5?42:32));
-    var gSzMap=Math.max(1.6, (todo?(movil?4.0:5.5):(movil?9.5:12.5))/z);
-    for(var mm=m0;mm<=m1;mm++){
-      c.save(); c.translate(sx(mm*MAPA.w),sy(0)); c.scale(z,z);
-      c.clip(st.tierra);
-      var xMin=VLO-mm*MAPA.w-spMap-4, xMax=VHI-mm*MAPA.w+spMap+4;
-      var yMin=camy-H/2/z-spMap-4, yMax=camy+H/2/z+spMap+4;
-      var step=todo?Math.max(1,Math.floor(iMax/1200)):1;
-      for(var ii=1;ii<=iMax;ii+=step){
-        if(!finTodo&&ck<tt[ii])break;
-        var PP=paradas[ii]; if(PP.regreso)continue;
-        if(PP.X<xMin||PP.X>xMax||PP.Y<yMin||PP.Y>yMax)continue;
-        for(var k=0;k<scCount;k++){
-          var h1=Math.sin(ii*127.1+k*311.7)*43758.5453; h1=h1-Math.floor(h1);
-          var h2=Math.sin(ii*269.5+k*183.3)*43758.5453; h2=h2-Math.floor(h2);
-          var ang=h1*6.283185, rad=Math.sqrt(h2)*spMap;
-          var gx=PP.X+Math.cos(ang)*rad, gy=PP.Y+Math.sin(ang)*rad*0.78;
-          var sz=gSzMap*(0.58+0.48*((ii+k)%3)/2);
-          c.drawImage(spr[(ii+k)%5],gx-sz*.5,gy-sz*.68,sz,sz);
+    var visList=[];
+    var spLim=todo?16:36;
+    var yMin=camy-H/2/z-spLim, yMax=camy+H/2/z+spLim;
+    var step=todo?Math.max(1,Math.floor(iMax/700)):1;
+    for(var ii=1;ii<=iMax;ii+=step){
+      if(!finTodo&&ck<tt[ii])break;
+      var PP=paradas[ii]; if(PP.regreso)continue;
+      if(PP.Y<yMin||PP.Y>yMax)continue;
+      var rgi=rng(PP.X,spLim);
+      if(rgi[0]<=rgi[1]) visList.push([ii,PP,rgi[0],rgi[1]]);
+    }
+    var nVis=visList.length;
+    if(nVis>0){
+      // Presupuesto fijo (~520 sprites visibles max) para 60 fps incluso con 500 ciudades en Asia o Europa
+      var maxPts=todo?2:Math.max(2,Math.min(18,Math.floor(520/nVis)));
+      var gSz=todo?(movil?4.2:5.8):(movil?9.5:12.5);
+      var hitCtx=null;
+      for(var vi=0;vi<nVis;vi++){
+        var it=visList[vi], idx=it[0], PP2=it[1], r0=it[2], r1=it[3];
+        if(!PP2.pts){
+          if(!hitCtx){ c.save(); c.setTransform(1,0,0,1,0,0); hitCtx=c; }
+          var pts=[], spM=28;
+          for(var k=0;k<22&&pts.length<18;k++){
+            var h1=Math.sin(idx*127.1+k*311.7)*43758.5453; h1=h1-Math.floor(h1);
+            var h2=Math.sin(idx*269.5+k*183.3)*43758.5453; h2=h2-Math.floor(h2);
+            var ang=h1*6.283185, rad=(0.15+Math.sqrt(h2)*0.85)*spM;
+            var gx=PP2.X+Math.cos(ang)*rad, gy=PP2.Y+Math.sin(ang)*rad*0.78;
+            var gxm=((gx%MAPA.w)+MAPA.w)%MAPA.w;
+            if(c.isPointInPath(st.tierra,gxm,gy)) pts.push([gx,gy,(idx+k)%5,0.62+0.42*((idx+k)%3)/2]);
+          }
+          PP2.pts=pts;
         }
       }
-      c.restore();
+      if(hitCtx) hitCtx.restore();
+      for(var vj=0;vj<nVis;vj++){
+        var it2=visList[vj], PP3=it2[1], r0b=it2[2], r1b=it2[3], pts3=PP3.pts;
+        var kLim=Math.min(maxPts,pts3.length);
+        for(var mb=r0b;mb<=r1b;mb++){
+          var offX=mb*MAPA.w;
+          for(var kb=0;kb<kLim;kb++){
+            var pt=pts3[kb], px2=sx(pt[0]+offX), py2=sy(pt[1]);
+            if(px2<-18||px2>W+18||py2<-18||py2>H+18)continue;
+            var sz2=gSz*pt[3];
+            c.drawImage(spr[pt[2]],px2-sz2*.5,py2-sz2*.68,sz2,sz2);
+          }
+        }
+      }
     }
   }
-  // Regalo principal destacado en cada parada exacta + destello al llegar
-  for(var i=1;i<=iMax;i++){ if(!finTodo&&ck<tt[i])break;
+  // Regalo principal destacado en cada parada exacta + destello al llegar (con sprites rápidos)
+  var iStep=todo?Math.max(1,Math.floor(iMax/800)):1;
+  for(var i=1;i<=iMax;i+=iStep){ if(!finTodo&&ck<tt[i])break;
     var P0=paradas[i], py=sy(P0.Y); if(P0.regreso)continue; if(py<-20||py>H+20)continue;
     var pop=1;
     if(!todo){ if(st.vis[i]===undefined)st.vis[i]=(ck-tt[i]>(DEMO?9000:600000))?-99:st.tt; pop=st.vis[i]<0?1:liso((st.tt-st.vis[i])/.6); }
     var rg=rng(P0.X,24/z); for(m=rg[0];m<=rg[1];m++){ var px=sx(P0.X+m*MAPA.w); if(px<-24||px>W+24)continue;
-      if(todo){c.drawImage(spr[i%5],px-sprOx,py-sprOy,sprSz,sprSz);} else {regalo(c,px,py-tam*.3,tam,COL[i%5],pop);}
+      var sSz=sprSz*pop;
+      c.drawImage(spr[i%5],px-sSz*.5,py-sSz*.68,sSz,sSz);
       if(pop<1&&!todo){c.globalAlpha=1-pop; estrellaFija(c,px,py-tam,tam*(.6+pop),'#fff6c8'); c.globalAlpha=1;}
     }}
-  // Regalos cayendo en directo desde el trineo mientras reparte
+  // Regalos cayendo en directo desde el trineo (solo sobre tierra firme)
   if(!todo&&s.fase==='vuelo'&&s.i<ULT_ENTREGA){
     if(!st.caen)st.caen=[];
-    if(!st.ultCae||st.tt-st.ultCae>0.18){
+    if(!st.ultCae||st.tt-st.ultCae>0.22){
+      st.ultCae=st.tt;
       c.save(); c.setTransform(1,0,0,1,0,0);
       var xm=((s.X%MAPA.w)+MAPA.w)%MAPA.w, sobreTierra=c.isPointInPath(st.tierra,xm,s.Y);
       c.restore();
       if(sobreTierra){
-        st.ultCae=st.tt;
-        st.caen.push({X:SXr+(Math.random()-.5)*(16/z),Y:s.Y,vy:26+Math.random()*26,vx:(Math.random()-.5)*22,t:0,dur:1.45,col:Math.floor(Math.random()*5)});
-        if(st.caen.length>28)st.caen.shift();
+        st.caen.push({X:SXr+(Math.random()-.5)*(16/z),Y:s.Y,vy:26+Math.random()*24,vx:(Math.random()-.5)*20,t:0,dur:1.35,col:Math.floor(Math.random()*5)});
+        if(st.caen.length>20)st.caen.shift();
       }
     }
     for(var ci=st.caen.length-1;ci>=0;ci--){
