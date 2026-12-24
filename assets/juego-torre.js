@@ -76,6 +76,7 @@ var ULT_ENTREGA=N-1;
   tdemo.push(tdemo[ULT_ENTREGA]+FIN_DEMO*0.75);     // en la demostración, unos segundos
 })();
 var FIN_REAL=treal[N-1]+1800000;
+S.Torre.enDirecto=function(){var c=Date.now(); return c>=SALIDA&&c<FIN_REAL;};
 
 /* ---------- trayectoria suave (Catmull-Rom sobre longitud y latitud continuas) ---------- */
 function P(i){i=Math.max(0,Math.min(N-1,i)); return paradas[i];}
