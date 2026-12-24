@@ -221,7 +221,7 @@ function ajustar(){
   var r=st.cv.getBoundingClientRect(), d=Math.min(window.devicePixelRatio||1,2); st.W=r.width; st.H=r.height; st.cv.width=Math.round(r.width*d); st.cv.height=Math.round(r.height*d); st.c.setTransform(d,0,0,d,0,0);
   st.estrellas=[]; var R=function(k){return (Math.sin(k*12.9898)*43758.5453)%1;}; for(var i=0;i<110;i++){st.estrellas.push({x:Math.abs(R(i+1))*st.W,y:Math.abs(R(i+200))*st.H,r:.6+Math.abs(R(i+400))*1.4,f:Math.abs(R(i+600))*6});}
 }
-function zoomObjetivo(){var W=st.W,H=st.H; if(st.vista==='todo'||st.fase==='fin')return Math.min(W/MAPA.w,H/MAPA.h); var base=W<700?W/430:Math.max(W/860,H/560); return base*(st.zUser||3.4);}
+function zoomObjetivo(){var W=st.W,H=st.H; if(st.vista==='todo'||(st.fase==='fin'&&st.vista!=='libre'))return Math.min(W/MAPA.w,H/MAPA.h); var base=W<700?W/430:Math.max(W/860,H/560); return base*(st.zUser||3.4);}
 function bucle(now){
   if(!st)return; var dt=Math.min((now-st.last)/1000,.05); st.last=now; st.tt+=dt; if(DEMO)st.dreloj+=dt*1000*st.vel;
   var c=st.c,W=st.W,H=st.H, ck=reloj(), s=situa(ck); st.fase=s.fase;
@@ -231,15 +231,15 @@ function bucle(now){
   if(st.btnSalida){var verSal=s.fase==='vuelo'&&!ctl.salidaDiferido; if(st.btnSalida.style.display!==(verSal?'':'none'))st.btnSalida.style.display=verSal?'':'none';}
   var movil=W<700;
   // cámara
-  var zo=zoomObjetivo(), todo=(st.vista==='todo'||s.fase==='fin');
+  var libre=(st.vista==='libre'), zo=zoomObjetivo(), todo=(st.vista==='todo'||(s.fase==='fin'&&!libre));
   // El mapa se repite cada MAPA.w: se sigue siempre la copia del trineo más cercana a la cámara (así nunca se cruza el mundo entero ni se pierde el trineo)
   var SXr=s.X, MW=MAPA.w;
   if(st.cam) SXr=s.X+MW*Math.round((st.cam.x-s.X)/MW);
-  var cx=todo?1800:SXr, cy=todo?MAPA.h/2:s.Y;
-  if(!st.cam){st.cam={x:cx,y:cy,z:zo};} else {var k=1-Math.pow(0.0015,dt); st.cam.x+=(cx-st.cam.x)*k; st.cam.y+=(cy-st.cam.y)*k; st.cam.z+=(zo-st.cam.z)*k;}
+  var cx=libre?(st.cam?st.cam.x:SXr):(todo?1800:SXr), cy=libre?(st.cam?st.cam.y:s.Y):(todo?MAPA.h/2:s.Y);
+  if(!st.cam){st.cam={x:cx,y:cy,z:zo};} else {var k=1-Math.pow(0.0015,dt); if(!libre){st.cam.x+=(cx-st.cam.x)*k; st.cam.y+=(cy-st.cam.y)*k;} st.cam.z+=(zo-st.cam.z)*k;}
   var z=st.cam.z, camx=st.cam.x, camy=st.cam.y;
-  // red de seguridad: el trineo no puede salirse de la zona segura central (ni a velocidad x5, ni en los saltos largos del océano)
-  if(!todo){
+  // red de seguridad: el trineo no puede salirse de la zona segura central cuando la cámara lo sigue
+  if(!todo&&!libre){
     var segX=Math.max(40,W*(movil?.22:.2))/z, segY=Math.max(40,H*.2)/z;
     var ddx=SXr-camx; if(ddx>segX)camx=st.cam.x=SXr-segX; else if(ddx<-segX)camx=st.cam.x=SXr+segX;
     var ddy=s.Y-camy; if(ddy>segY)camy=st.cam.y=s.Y-segY; else if(ddy<-segY)camy=st.cam.y=s.Y+segY;
@@ -289,9 +289,9 @@ function bucle(now){
   var finTodo=(s.fase==='fin'||s.fase==='ultima'), iMax=finTodo?N-1:(s.fase==='vuelo'?s.i:0);
   // Capa masiva recortada a tierra firme para que cada país, isla y pueblo visitado quede repleto de entregas
   if(iMax>=1){
-    var scCount=todo?3:(z>5?22:(z>2.5?16:10));
-    var spMap=todo?14:(z>5?28:(z>2.5?22:18));
-    var gSzMap=Math.max(1.8, (todo?(movil?3.8:5.2):(movil?9.5:12.5))/z);
+    var scCount=todo?5:(z>5?55:(z>2.5?38:24));
+    var spMap=todo?18:(z>5?55:(z>2.5?42:32));
+    var gSzMap=Math.max(1.6, (todo?(movil?4.0:5.5):(movil?9.5:12.5))/z);
     for(var mm=m0;mm<=m1;mm++){
       c.save(); c.translate(sx(mm*MAPA.w),sy(0)); c.scale(z,z);
       c.clip(st.tierra);
@@ -326,10 +326,10 @@ function bucle(now){
   // Regalos cayendo en directo desde el trineo mientras reparte
   if(!todo&&s.fase==='vuelo'&&s.i<ULT_ENTREGA){
     if(!st.caen)st.caen=[];
-    if(!st.ultCae||st.tt-st.ultCae>0.32){
+    if(!st.ultCae||st.tt-st.ultCae>0.18){
       st.ultCae=st.tt;
-      st.caen.push({X:SXr+(Math.random()-.5)*(12/z),Y:s.Y,vy:28+Math.random()*22,vx:(Math.random()-.5)*18,t:0,dur:1.35,col:Math.floor(Math.random()*5)});
-      if(st.caen.length>16)st.caen.shift();
+      st.caen.push({X:SXr+(Math.random()-.5)*(16/z),Y:s.Y,vy:26+Math.random()*26,vx:(Math.random()-.5)*22,t:0,dur:1.45,col:Math.floor(Math.random()*5)});
+      if(st.caen.length>28)st.caen.shift();
     }
     for(var ci=st.caen.length-1;ci>=0;ci--){
       var cg=st.caen[ci]; cg.t+=dt;
@@ -431,7 +431,7 @@ function panel(ck,s){
   else txt='Papá Noel está sobrevolando '+np+(DEMO?' · demostración acelerada':'');
   if(txt!==st.txt){e.estado.textContent=txt; st.txt=txt;}
   var verZoom=s.fase!=='fin'; if(e.zoom.style.display!==(verZoom?'':'none'))e.zoom.style.display=verZoom?'':'none'; if(e.zCtrl&&e.zCtrl.style.display!==(verZoom?'flex':'none'))e.zCtrl.style.display=verZoom?'flex':'none';
-  var bt=st.vista==='todo'?'Seguir al trineo':'Ver todo el mapa'; if(bt!==st.bt){e.zoom.textContent=bt; st.bt=bt;}
+  var bt=(st.vista==='todo'||st.vista==='libre')?'Seguir al trineo':'Ver todo el mapa'; if(bt!==st.bt){e.zoom.textContent=bt; st.bt=bt;}
   st.ctx.a('🎁 '+fmtM(tot)); st.ctx.b('');
 }
 
@@ -612,15 +612,22 @@ function mostrarMapa(ctx){
       e:{estado:raiz.querySelector('.torre-estado'),mundo:raiz.querySelector('.t-mundo'),paisN:raiz.querySelector('.t-paisn'),pais:raiz.querySelector('.t-pais'),ult:raiz.querySelector('.t-ult'),prox:raiz.querySelector('.t-prox'),ultL:raiz.querySelector('.t-ultl'),proxL:raiz.querySelector('.t-proxl'),zoom:raiz.querySelector('.torre-zoom'),zCtrl:raiz.querySelector('.torre-zoom-ctrl'),zMas:raiz.querySelector('.torre-zmas'),zMenos:raiz.querySelector('.torre-zmenos')}};
   st.tierra=new Path2D(); st.pp={}; Object.keys(MAPA.paises).forEach(function(k){var p=new Path2D(MAPA.paises[k]); st.pp[k]=p; st.tierra.addPath(p);});
   st.base=[0]; for(var i=1;i<N;i++)st.base.push(st.base[i-1]+paradas[i-1].g);
-  st.e.zoom.addEventListener('click',function(){st.vista=st.vista==='todo'?'seguir':'todo';});
-  function cambiaZoom(mult){ st.vista='seguir'; st.zUser=Math.max(0.65,Math.min(12,(st.zUser||3.4)*mult)); }
+  st.e.zoom.addEventListener('click',function(){st.vista=(st.vista==='todo'||st.vista==='libre')?'seguir':'todo';});
+  function cambiaZoom(mult){ if(st.vista==='todo')st.vista='seguir'; st.zUser=Math.max(0.65,Math.min(14,(st.zUser||3.4)*mult)); }
   st.e.zMas.addEventListener('click',function(){ cambiaZoom(1.35); });
   st.e.zMenos.addEventListener('click',function(){ cambiaZoom(1/1.35); });
   cv.addEventListener('wheel',function(ev){ ev.preventDefault(); cambiaZoom(ev.deltaY<0?1.18:1/1.18); },{passive:false});
   var pDist=0;
   cv.addEventListener('touchstart',function(ev){ if(ev.touches.length===2){ var dx=ev.touches[0].clientX-ev.touches[1].clientX,dy=ev.touches[0].clientY-ev.touches[1].clientY; pDist=Math.hypot(dx,dy); } },{passive:true});
   cv.addEventListener('touchmove',function(ev){ if(ev.touches.length===2&&pDist>0){ ev.preventDefault(); var dx=ev.touches[0].clientX-ev.touches[1].clientX,dy=ev.touches[0].clientY-ev.touches[1].clientY,nd=Math.hypot(dx,dy); if(nd>10){ cambiaZoom(nd/pDist); pDist=nd; } } },{passive:false});
-  cv.addEventListener('touchend',function(ev){ if(ev.touches.length<2)pDist=0; },{passive:true});
+  cv.addEventListener('touchend',function(ev){ if(ev.touches.length<2)pDist=0; drag=null; },{passive:true});
+  cv.style.cursor='grab'; cv.style.touchAction='none';
+  var drag=null;
+  cv.addEventListener('mousedown',function(ev){ if(ev.button!==0)return; drag={x:ev.clientX,y:ev.clientY}; cv.style.cursor='grabbing'; });
+  window.addEventListener('mousemove',function(ev){ if(!drag||!st||!st.cam)return; var dx=ev.clientX-drag.x,dy=ev.clientY-drag.y; drag.x=ev.clientX; drag.y=ev.clientY; if(Math.abs(dx)+Math.abs(dy)>0){ st.vista='libre'; st.cam.x-=dx/st.cam.z; st.cam.y=Math.max(0,Math.min(MAPA.h,st.cam.y-dy/st.cam.z)); } });
+  window.addEventListener('mouseup',function(){ if(drag){ drag=null; cv.style.cursor='grab'; } });
+  cv.addEventListener('touchstart',function(ev){ if(ev.touches.length===1){ drag={x:ev.touches[0].clientX,y:ev.touches[0].clientY}; } else drag=null; },{passive:true});
+  cv.addEventListener('touchmove',function(ev){ if(ev.touches.length===1&&drag&&st&&st.cam){ ev.preventDefault(); var dx=ev.touches[0].clientX-drag.x,dy=ev.touches[0].clientY-drag.y; drag.x=ev.touches[0].clientX; drag.y=ev.touches[0].clientY; st.vista='libre'; st.cam.x-=dx/st.cam.z; st.cam.y=Math.max(0,Math.min(MAPA.h,st.cam.y-dy/st.cam.z)); } },{passive:false});
   if(DEMO){ var bv=document.createElement('button'); bv.type='button'; bv.className='boton suave torre-vel'; bv.textContent='Velocidad x1'; bv.setAttribute('aria-label','Cambiar la velocidad de la demostración');
     raiz.querySelector('.torre-mapa').appendChild(bv);
     bv.addEventListener('click',function(){st.vel=st.vel===1?5:1; bv.textContent='Velocidad x'+st.vel;}); }
