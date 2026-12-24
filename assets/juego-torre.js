@@ -253,34 +253,76 @@ function bucle(now){
   st.estrellas.forEach(function(e){c.globalAlpha=.35+.65*Math.abs(Math.sin(st.tt*1.3+e.f)); c.fillStyle='#fff'; c.beginPath(); c.arc(e.x,e.y,e.r,0,6.283); c.fill();}); c.globalAlpha=1;
   // banda de medianoche (zona por la que pasa Papá Noel)
   var bx=sx(SXr), bw=Math.max(40,300*z); var bg=c.createLinearGradient(bx-bw,0,bx+bw,0); bg.addColorStop(0,'rgba(255,210,120,0)'); bg.addColorStop(.5,'rgba(255,210,120,.13)'); bg.addColorStop(1,'rgba(255,210,120,0)'); c.fillStyle=bg; c.fillRect(bx-bw,0,bw*2,H);
-  // tierra y países visitados iluminados en dorado
+  // tierra y países visitados cacheados en un bitmap offscreen (60 fps fluidos al hacer zoom y arrastrar)
   var actual=paradas[s.fase==='vuelo'&&s.f>.5?s.i+1:s.i], idAct=paises[actual.pais].id;
-  var visKey=s.fase==='fin'||s.fase==='ultima'?'FIN':(s.fase==='pre'?'PRE':(s.i+':'+idAct));
-  if(st.visKey!==visKey){
-    st.visKey=visKey; var vp=new Path2D(), nVis=0;
+  var limPais=(s.fase==='fin'||s.fase==='ultima')?N:(s.fase==='pre'?-1:s.i);
+  var nVisC=0;
+  if(limPais>=0){
+    Object.keys(paisPrimerIdx).forEach(function(id){ if(paisPrimerIdx[id]<=limPais)nVisC++; });
+  }
+  var visKey=(s.fase==='fin'||s.fase==='ultima')?'FIN':(s.fase==='pre'?'PRE':(nVisC+':'+idAct));
+  if(!st.mapaBmp||st.visKey!==visKey){
+    st.visKey=visKey;
+    if(!st.mapaBmp){
+      st.mapaBmp=document.createElement('canvas');
+      st.mapaBmp.width=Math.round(MAPA.w); st.mapaBmp.height=Math.round(MAPA.h);
+      st.mapaCtx=st.mapaBmp.getContext('2d');
+    }
+    var mc=st.mapaCtx; mc.clearRect(0,0,st.mapaBmp.width,st.mapaBmp.height);
+    mc.fillStyle='#2b5f52'; mc.fill(st.tierra);
+    mc.lineWidth=0.7; mc.strokeStyle='rgba(205,240,225,.55)'; mc.stroke(st.tierra);
     if(visKey!=='PRE'){
-      var lim=visKey==='FIN'?N:s.i;
+      var vp=new Path2D(), nV=0;
       Object.keys(paisPrimerIdx).forEach(function(id){
         if(!st.pp[id])return;
         if(visKey!=='FIN'&&String(id)===String(idAct))return;
-        if(paisPrimerIdx[id]<=lim){ vp.addPath(st.pp[id]); nVis++; }
+        if(paisPrimerIdx[id]<=limPais){ vp.addPath(st.pp[id]); nV++; }
       });
+      if(nV){
+        mc.fillStyle='rgba(255,218,105,.32)'; mc.fill(vp);
+        mc.strokeStyle='rgba(255,236,170,.68)'; mc.lineWidth=0.75; mc.stroke(vp);
+      }
+      if(visKey!=='FIN'&&idAct&&st.pp[idAct]){
+        mc.fillStyle='rgba(255,224,130,.45)'; mc.fill(st.pp[idAct]);
+        mc.strokeStyle='rgba(255,242,185,.95)'; mc.lineWidth=1.0; mc.stroke(st.pp[idAct]);
+      }
     }
-    st.visPath=nVis?vp:null;
   }
   var m0=Math.floor(VLO/MW), m1=Math.floor(VHI/MW);
   for(var m=m0;m<=m1;m++){
-    c.save(); c.translate(sx(m*MAPA.w),sy(0)); c.scale(z,z);
-    c.fillStyle='#2b5f52'; c.fill(st.tierra); c.lineWidth=.9/z*(movil?1.2:1); c.strokeStyle='rgba(205,240,225,.55)'; c.stroke(st.tierra);
-    if(st.visPath){c.fillStyle='rgba(255,218,105,.32)'; c.fill(st.visPath); c.strokeStyle='rgba(255,236,170,.68)'; c.lineWidth=1.0/z; c.stroke(st.visPath);}
-    if(visKey!=='FIN'&&visKey!=='PRE'&&idAct&&st.pp[idAct]){c.fillStyle='rgba(255,224,130,.45)'; c.fill(st.pp[idAct]); c.strokeStyle='rgba(255,242,185,.95)'; c.lineWidth=1.6/z; c.stroke(st.pp[idAct]);}
-    c.restore();
+    c.drawImage(st.mapaBmp, sx(m*MAPA.w), sy(0), MAPA.w*z, MAPA.h*z);
   }
-  // estela
+  // estela (solo tramos visibles en pantalla, sin redibujar 26.000 segmentos ocultos en cada fotograma)
   var fin_i=0; if(s.fase==='vuelo')fin_i=s.i*ESTELA_PASOS+Math.floor(Math.min(.999,s.f)*ESTELA_PASOS)+1; else if(s.fase!=='pre')fin_i=estela.length;
   if(fin_i>1){
-    for(m=Math.ceil((VLO-RMAX)/MW);m<=Math.floor((VHI-RMIN)/MW);m++){ c.save(); c.translate(sx(m*MAPA.w)-sx(0),0); c.beginPath(); var eStep=todo?2:1; for(var e=0;e<fin_i&&e<estela.length;e+=eStep){var q=estela[e]; if(e===0)c.moveTo(sx(q.X),sy(q.Y)); else c.lineTo(sx(q.X),sy(q.Y));}
-      if(s.fase==='vuelo')c.lineTo(sx(s.X),sy(s.Y)); c.lineWidth=movil?2:2.6; c.strokeStyle='rgba(255,226,122,.85)'; c.setLineDash([2,6]); c.stroke(); c.setLineDash([]); c.restore(); }
+    var eYMin=camy-H/2/z-40, eYMax=camy+H/2/z+40;
+    var eStep=todo?Math.max(2,Math.floor(fin_i/500)):Math.max(1,Math.floor(fin_i/2500));
+    var limE=Math.min(fin_i,estela.length);
+    for(m=Math.ceil((VLO-RMAX)/MW);m<=Math.floor((VHI-RMIN)/MW);m++){
+      var oxE=m*MAPA.w, eXMin=VLO-oxE-40, eXMax=VHI-oxE+40;
+      c.save(); c.beginPath();
+      var prevIn=false, lastX=0, lastY=0, anySeg=false;
+      for(var e=0;e<limE;e+=eStep){
+        var q=estela[e], inV=(q.X>=eXMin&&q.X<=eXMax&&q.Y>=eYMin&&q.Y<=eYMax);
+        if(inV){
+          var pxE=sx(q.X+oxE), pyE=sy(q.Y);
+          if(!prevIn){
+            if(e>0){ var qp=estela[Math.max(0,e-eStep)]; c.moveTo(sx(qp.X+oxE),sy(qp.Y)); c.lineTo(pxE,pyE); }
+            else c.moveTo(pxE,pyE);
+          } else c.lineTo(pxE,pyE);
+          anySeg=true;
+        } else if(prevIn){
+          c.lineTo(sx(q.X+oxE),sy(q.Y));
+        }
+        prevIn=inV; lastX=q.X; lastY=q.Y;
+      }
+      if(s.fase==='vuelo'&&(prevIn||(s.X>=eXMin&&s.X<=eXMax&&s.Y>=eYMin&&s.Y<=eYMax))){
+        if(!prevIn) c.moveTo(sx(lastX+oxE),sy(lastY));
+        c.lineTo(sx(s.X+oxE),sy(s.Y)); anySeg=true;
+      }
+      if(anySeg){ c.lineWidth=movil?2:2.5; c.strokeStyle='rgba(255,226,122,.85)'; c.setLineDash([2,6]); c.stroke(); c.setLineDash([]); }
+      c.restore();
+    }
   }
   // regalos dejados: miles de cajitas sobre tierra firme optimizadas a 60 fps (sin c.clip por fotograma)
   var spr=initRegaloSpr();
@@ -304,10 +346,10 @@ function bucle(now){
       // Presupuesto fijo (~520 sprites visibles max) para 60 fps incluso con 500 ciudades en Asia o Europa
       var maxPts=todo?2:Math.max(2,Math.min(18,Math.floor(520/nVis)));
       var gSz=todo?(movil?4.2:5.8):(movil?9.5:12.5);
-      var hitCtx=null;
+      var hitCtx=null, genN=0;
       for(var vi=0;vi<nVis;vi++){
         var it=visList[vi], idx=it[0], PP2=it[1], r0=it[2], r1=it[3];
-        if(!PP2.pts){
+        if(!PP2.pts&&genN<10){ genN++;
           if(!hitCtx){ c.save(); c.setTransform(1,0,0,1,0,0); hitCtx=c; }
           var pts=[], spM=28;
           for(var k=0;k<22&&pts.length<18;k++){
@@ -324,6 +366,7 @@ function bucle(now){
       if(hitCtx) hitCtx.restore();
       for(var vj=0;vj<nVis;vj++){
         var it2=visList[vj], PP3=it2[1], r0b=it2[2], r1b=it2[3], pts3=PP3.pts;
+        if(!pts3)continue;
         var kLim=Math.min(maxPts,pts3.length);
         for(var mb=r0b;mb<=r1b;mb++){
           var offX=mb*MAPA.w;
