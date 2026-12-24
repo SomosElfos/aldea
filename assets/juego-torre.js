@@ -327,9 +327,14 @@ function bucle(now){
   if(!todo&&s.fase==='vuelo'&&s.i<ULT_ENTREGA){
     if(!st.caen)st.caen=[];
     if(!st.ultCae||st.tt-st.ultCae>0.18){
-      st.ultCae=st.tt;
-      st.caen.push({X:SXr+(Math.random()-.5)*(16/z),Y:s.Y,vy:26+Math.random()*26,vx:(Math.random()-.5)*22,t:0,dur:1.45,col:Math.floor(Math.random()*5)});
-      if(st.caen.length>28)st.caen.shift();
+      c.save(); c.setTransform(1,0,0,1,0,0);
+      var xm=((s.X%MAPA.w)+MAPA.w)%MAPA.w, sobreTierra=c.isPointInPath(st.tierra,xm,s.Y);
+      c.restore();
+      if(sobreTierra){
+        st.ultCae=st.tt;
+        st.caen.push({X:SXr+(Math.random()-.5)*(16/z),Y:s.Y,vy:26+Math.random()*26,vx:(Math.random()-.5)*22,t:0,dur:1.45,col:Math.floor(Math.random()*5)});
+        if(st.caen.length>28)st.caen.shift();
+      }
     }
     for(var ci=st.caen.length-1;ci>=0;ci--){
       var cg=st.caen[ci]; cg.t+=dt;
