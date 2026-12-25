@@ -72,10 +72,18 @@ var ULT_ENTREGA=N-1;
   while(px-ult.X>MW/2)px-=MW; while(ult.X-px>MW/2)px+=MW;   // la copia del Polo Norte más cercana, para que la línea de regreso no cruce el mundo entero
   paradas.push({pais:'Polo Norte',ciudad:'Polo Norte',lat:POLO.lat,lon:POLO.lon,X:px,Y:POLO.Y,g:0,polo:true,regreso:true});
   N=paradas.length;
-  treal.push(treal[ULT_ENTREGA]+30*60000);          // en directo, media hora de vuelo de vuelta
+  (function(){
+    var T_A=Date.UTC(2026,11,25,10,2,0), T_B=Date.UTC(2026,11,25,10,5,30), T_FIN=treal[ULT_ENTREGA];
+    if(T_FIN>T_A){
+      for(var k=0;k<=ULT_ENTREGA;k++){
+        if(treal[k]>T_A) treal[k]=T_A+(treal[k]-T_A)*(T_B-T_A)/(T_FIN-T_A);
+      }
+    }
+  })();
+  treal.push(treal[ULT_ENTREGA]+60000);             // vuelo de vuelta acelerado (1 min)
   tdemo.push(tdemo[ULT_ENTREGA]+FIN_DEMO*0.75);     // en la demostración, unos segundos
 })();
-var FIN_REAL=treal[N-1]+1800000;
+var FIN_REAL=treal[N-1]+5000;
 S.Torre.enDirecto=function(){var c=Date.now(); return c>=SALIDA&&c<FIN_REAL;};
 
 /* ---------- trayectoria suave (Catmull-Rom sobre longitud y latitud continuas) ---------- */
