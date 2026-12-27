@@ -186,6 +186,24 @@ function iniciarEstrellas(){
   requestAnimationFrame(loop);
 }
 
+/* ---------- Contador invisible GoatCounter por sección y minijuego ---------- */
+function contar(ruta, titulo){
+  try{
+    var cola = (window.__somosContarCola = window.__somosContarCola || []);
+    var g = window.goatcounter;
+    if(!g || typeof g.count !== 'function'){ if(cola.length < 20) cola.push([ruta, titulo]); return; }
+    while(cola.length){ var c = cola.shift(); try{ g.count({ path: c[0], title: c[1], event: true }); }catch(e){} }
+    g.count({ path: ruta, title: titulo, event: true });
+  }catch(e){}
+}
+window.addEventListener('load', function(){
+  try{
+    var cola = window.__somosContarCola, g = window.goatcounter;
+    if(!cola || !cola.length || !g || typeof g.count !== 'function') return;
+    while(cola.length){ var c = cola.shift(); try{ g.count({ path: c[0], title: c[1], event: true }); }catch(e){} }
+  }catch(e){}
+});
+
 /* ---------- Gestor de Modal y Actividades ---------- */
 var modActivo = null;
 var Modulos = {};
@@ -218,6 +236,7 @@ function abrirModulo(id){
     b: function(txt){ $('#hud-b').textContent = txt || ''; },
     fin: function(opts){
       Sonido.magia();
+      contar('oriente-fin-' + id, 'Oriente fin · ' + (mod.titulo || id));
       $('#fin-titulo').textContent = opts.titulo || '¡Enhorabuena!';
       $('#fin-puntos').textContent = opts.puntos || '';
       $('#fin-mensaje').textContent = opts.mensaje || '';
@@ -236,6 +255,7 @@ function abrirModulo(id){
     }
   };
   modActivo = { id: id, mod: mod, ctx: ctx };
+  contar('oriente-' + id, 'Oriente · ' + (mod.titulo || id));
   mod.iniciar(ctx);
 }
 
